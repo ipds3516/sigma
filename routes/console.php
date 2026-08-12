@@ -6,3 +6,20 @@ use Illuminate\Support\Facades\Artisan;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('sp2kp:sync-prices')
+    ->timezone('Asia/Jakarta')
+    ->weekdays()
+    ->at('10:15');
+
+Schedule::command('sp2kp:sync-prices')
+    ->timezone('Asia/Jakarta')
+    ->weekdays()
+    ->at('10:30');
+
+Schedule::command('sp2kp:sync-prices')
+    ->timezone('Asia/Jakarta')
+    ->weekdays()
+    ->at('10:45');

@@ -57,6 +57,9 @@ class Sp2kpService
 
         try {
             $response = Http::timeout(60)
+                ->retry(3, 2000, function ($exception, $request) {
+                    return $exception instanceof \Illuminate\Http\Client\RequestException && $exception->response->status() === 429;
+                })
                 ->asMultipart()
                 ->post($url, [
                     'start_date' => $startDate,
