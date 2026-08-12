@@ -41,4 +41,54 @@ class Sp2kpService
 
         return $json['data'];
     }
+
+    /**
+     * Fetch daily prices from SP2KP API.
+     *
+     * @param string $variantId
+     * @param string $startDate (Y-m-d)
+     * @param string $endDate (Y-m-d)
+     * @return array
+     * @throws Exception
+     */
+    public function fetchDailyPrices(string $variantId, string $startDate, string $endDate): array
+    {
+        $url = 'https://api-sp2kp.kemendag.go.id/report/api/average-price/export-variant-daily-json';
+
+        try {
+            $response = Http::timeout(60)
+                ->asMultipart()
+                ->post($url, [
+                    'start_date' => $startDate,
+                    'end_date' => $endDate,
+                    'level' => '3',
+                    'variant_id' => $variantId,
+                    'kode_provinsi' => '35',
+                    'kode_kab_kota' => '3516',
+                    'skip_sat_sun' => 'true',
+                    'tipe_komoditas' => '1',
+                ]);
+        } catch (Exception $e) {
+            throw new Exception("Connection error to SP2KP API: " . $e->getMessage());
+        }
+
+        if ($response->failed()) {
+            throw new Exception("Failed to fetch SP2KP prices. HTTP Status: " . $response->status());
+        }
+
+        $json = $response->json();
+
+        if (($json['status'] ?? '') !== 'success') {
+            throw new Exception("SP2KP API returned non-success status: " . ($json['message'] ?? 'Unknown error'));
+        }
+
+        if (!isset($json['data']) || !is_array($json['data'])) {
+            // Null data or empty data is valid if the API returns no data, we can just return empty array
+            // Wait, the spec says "handle data = null, empty data". 
+            // So if it's not an array or it's null, we just return empty array.
+            return [];
+        }
+
+        return $json['data'];
+    }
 }
