@@ -22,22 +22,10 @@ class DashboardController extends Controller
             $summary = $priceAnalysisService->getEarlyWarningSummary($latestDateStr);
         }
 
-        $latestSync = SyncLog::where('status', 'success')
-            ->orWhere('status', 'partial')
-            ->orderBy('started_at', 'desc')
-            ->first();
-
-        // Calculate if data for today is not yet available
-        $todayStr = now()->timezone('Asia/Jakarta')->format('Y-m-d');
-        $isDataNotYetAvailable = ($latestDateStr && $latestDateStr !== $todayStr);
-
         return view('dashboard', compact(
-            'latestDateStr',
             'top3',
             'trend',
-            'summary',
-            'latestSync',
-            'isDataNotYetAvailable'
+            'summary'
         ));
     }
 }
