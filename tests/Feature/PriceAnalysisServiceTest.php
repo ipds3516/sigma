@@ -142,4 +142,31 @@ class PriceAnalysisServiceTest extends TestCase
         $this->assertCount(1, $trend['trends']);
         $this->assertCount(7, $trend['trends'][0]['history']);
     }
+
+    public function test_top_daily_and_seven_day_volatility_can_be_different()
+    {
+        $v1 = Variant::create(['sp2kp_variant_id' => '1', 'nama' => 'Daily High', 'is_public' => true, 'is_active' => true]);
+        $v2 = Variant::create(['sp2kp_variant_id' => '2', 'nama' => 'Weekly High', 'is_public' => true, 'is_active' => true]);
+
+        // Daily High: stable for 6 days, spikes on day 7 (10% change total)
+        for ($i = 1; $i <= 6; $i++) {
+            DailyPrice::create(['variant_id' => $v1->id, 'region_id' => $this->region->id, 'tanggal' => '2026-08-' . str_pad($i, 2, '0', STR_PAD_LEFT), 'harga' => 100]);
+        }
+        DailyPrice::create(['variant_id' => $v1->id, 'region_id' => $this->region->id, 'tanggal' => '2026-08-07', 'harga' => 110]); // +10%
+
+        // Weekly High: changes 5% every day (5% * 6 changes = 30% total)
+        $price = 100;
+        for ($i = 1; $i <= 7; $i++) {
+            DailyPrice::create(['variant_id' => $v2->id, 'region_id' => $this->region->id, 'tanggal' => '2026-08-' . str_pad($i, 2, '0', STR_PAD_LEFT), 'harga' => $price]);
+            $price *= ($i % 2 == 0) ? 1.05 : 0.95; // fluctuate up and down ~5%
+        }
+
+        // Daily Top should be v1 (+10% today vs v2's ~5% today)
+        $dailyTop = $this->service->getTopDailyVolatility('2026-08-07');
+        $this->assertEquals('Daily High', $dailyTop[0]['variant_name']);
+
+        // Seven Day Top should be v2 (30% total vs v1's 10% total)
+        $sevenDayTop = $this->service->getTopSevenDayVolatility();
+        $this->assertEquals('Weekly High', $sevenDayTop[0]['variant_name']);
+    }
 }

@@ -96,7 +96,8 @@
 
     <!-- Chart -->
     @if(!empty($trend['trends']))
-        <h3 class="text-lg font-bold text-gray-800 mb-4">Pergerakan Komoditas Paling Bergejolak — 7 Hari</h3>
+        <h3 class="text-lg font-bold text-gray-800 mb-1">3 Komoditas Paling Volatil — 7 Hari Terakhir</h3>
+        <p class="text-sm text-gray-500 mb-4">Pergerakan harga komoditas dengan volatilitas tertinggi berdasarkan perubahan harga harian.</p>
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
             <div id="trendChart" class="w-full h-80"></div>
         </div>

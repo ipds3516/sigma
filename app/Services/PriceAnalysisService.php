@@ -158,6 +158,81 @@ class PriceAnalysisService
     }
 
     /**
+     * Get Top 3 Volatile commodities over the last 7 available dates.
+     */
+    public function getTopSevenDayVolatility(): array
+    {
+        if (!$this->regionId) {
+            return [];
+        }
+
+        $dates = DailyPrice::where('region_id', $this->regionId)
+            ->whereNotNull('harga')
+            ->select('tanggal')
+            ->distinct()
+            ->orderBy('tanggal', 'desc')
+            ->limit(7)
+            ->pluck('tanggal')
+            ->toArray();
+            
+        $dates = array_map(function($date) {
+            return $date instanceof \Carbon\Carbon ? $date->format('Y-m-d') : (string) $date;
+        }, $dates);
+        
+        if (count($dates) < 2) {
+            return [];
+        }
+
+        $prices = DailyPrice::with('variant')
+            ->where('region_id', $this->regionId)
+            ->whereIn('tanggal', $dates)
+            ->whereNotNull('harga')
+            ->orderBy('tanggal', 'asc')
+            ->get();
+
+        $variantData = [];
+
+        foreach ($prices as $price) {
+            $variantId = $price->variant_id;
+            if (!isset($variantData[$variantId])) {
+                $variantData[$variantId] = [
+                    'variant_id' => $variantId,
+                    'variant_name' => $price->variant->nama ?? '',
+                    'prices' => [],
+                    'total_volatility' => 0
+                ];
+            }
+            $variantData[$variantId]['prices'][] = (float) $price->harga;
+        }
+
+        foreach ($variantData as $variantId => &$data) {
+            $totalVolatility = 0;
+            $pricesArray = $data['prices'];
+            $count = count($pricesArray);
+            
+            if ($count > 1) {
+                for ($i = 1; $i < $count; $i++) {
+                    $prevPrice = $pricesArray[$i - 1];
+                    $currPrice = $pricesArray[$i];
+                    
+                    if ($prevPrice > 0) {
+                        $percentChange = abs(($currPrice - $prevPrice) / $prevPrice) * 100;
+                        $totalVolatility += $percentChange;
+                    }
+                }
+            }
+            
+            $data['total_volatility'] = $totalVolatility;
+        }
+
+        usort($variantData, function ($a, $b) {
+            return $b['total_volatility'] <=> $a['total_volatility'];
+        });
+
+        return array_slice($variantData, 0, 3);
+    }
+
+    /**
      * Get seven available data dates (not seven calendar dates).
      */
     public function getSevenDayTrend(): array
@@ -185,7 +260,7 @@ class PriceAnalysisService
         }
         
         $latestDate = end($dates);
-        $topCommodities = $this->getTopDailyVolatility($latestDate);
+        $topCommodities = $this->getTopSevenDayVolatility();
         
         $trendData = [];
         foreach ($topCommodities as $commodity) {

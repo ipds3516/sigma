@@ -19,8 +19,7 @@ class DashboardController extends Controller
         if ($latestDateStr) {
             $top3 = $priceAnalysisService->getTopDailyVolatility($latestDateStr, 3);
             if (!empty($top3)) {
-                $variantIds = collect($top3)->pluck('variant_id')->toArray();
-                $trend = $priceAnalysisService->getSevenDayTrend($latestDateStr, $variantIds);
+                $trend = $priceAnalysisService->getSevenDayTrend();
             }
             $summary = $priceAnalysisService->getEarlyWarningSummary($latestDateStr);
         }
