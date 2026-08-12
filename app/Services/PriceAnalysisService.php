@@ -50,9 +50,9 @@ class PriceAnalysisService
     }
 
     /**
-     * Get Top 3 Volatile commodities.
+     * Get Volatility for all commodities.
      */
-    public function getTopDailyVolatility($date = null): array
+    public function getAllDailyVolatility($date = null): array
     {
         if (!$this->regionId) {
             return [];
@@ -122,7 +122,39 @@ class PriceAnalysisService
             return $b['absolute_volatility'] <=> $a['absolute_volatility'];
         });
 
-        return array_slice($results, 0, 3);
+        return $results;
+    }
+
+    /**
+     * Get Top 3 Volatile commodities.
+     */
+    public function getTopDailyVolatility($date = null): array
+    {
+        $all = $this->getAllDailyVolatility($date);
+        return array_slice($all, 0, 3);
+    }
+
+    /**
+     * Get Early Warning Summary counts.
+     */
+    public function getEarlyWarningSummary($date = null): array
+    {
+        $all = $this->getAllDailyVolatility($date);
+        
+        $summary = [
+            'Aman' => 0,
+            'Waspada' => 0,
+            'Siaga' => 0,
+        ];
+
+        foreach ($all as $item) {
+            $level = $item['warning_level'];
+            if (isset($summary[$level])) {
+                $summary[$level]++;
+            }
+        }
+
+        return $summary;
     }
 
     /**
