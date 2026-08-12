@@ -402,16 +402,13 @@ Dashboard membaca data dari database SIGMA.
 
 Target:
 
-**Hari kerja sekitar 10:15 WIB.**
+**Hari kerja sekitar 13:00 WIB.**
 
-Karena SP2KP dapat terlambat memperbarui data, desain scheduler harus
-mendukung retry.
+SP2KP biasanya update pada pagi hari. SIGMA tidak perlu membebaninya sepanjang hari.
 
-Contoh:
-
--   10:15 WIB --- primary sync
--   10:30 WIB --- retry jika belum ada data baru
--   10:45 WIB --- retry jika masih belum tersedia
+-   13:00 WIB --- primary sync
+-   13:15 WIB --- retry jika belum ada data baru
+-   13:30 WIB --- retry jika masih belum tersedia
 
 Jangan menganggap weekend sebagai error.
 

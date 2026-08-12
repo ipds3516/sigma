@@ -139,13 +139,13 @@ Public Dashboard
 
 ## 5. Scheduler
 
-Target synchronization is around 10:15 WIB on working days.
+Target synchronization is around 13:00 WIB on working days.
 
-Recommended schedule:
+Because SP2KP publication times vary, the scheduler supports cascading retries:
 
--   10:15 --- primary sync
--   10:30 --- retry if latest expected data is unavailable
--   10:45 --- final retry
+-   13:00 --- primary sync
+-   13:15 --- retry if latest expected data is unavailable
+-   13:30 --- final retry
 
 The scheduler should not blindly overwrite existing data. Use idempotent
 upsert logic.

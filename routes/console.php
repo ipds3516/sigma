@@ -12,14 +12,14 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('sp2kp:sync-prices')
     ->timezone('Asia/Jakarta')
     ->weekdays()
-    ->at('10:15');
+    ->at('13:00');
 
 Schedule::command('sp2kp:sync-prices')
     ->timezone('Asia/Jakarta')
     ->weekdays()
-    ->at('10:30');
+    ->at('13:15');
 
 Schedule::command('sp2kp:sync-prices')
     ->timezone('Asia/Jakarta')
     ->weekdays()
-    ->at('10:45');
+    ->at('13:30');

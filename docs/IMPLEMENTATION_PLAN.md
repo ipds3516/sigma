@@ -109,7 +109,7 @@ Implement:
 
 for incremental daily synchronization.
 
-Schedule around 10:15 WIB on working days.
+Schedule around 13:00 WIB on working days.
 
 Add retry mechanism.
 
