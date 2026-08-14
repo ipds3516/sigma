@@ -12,19 +12,20 @@ class IphIndex extends Model
 
     protected $fillable = [
         'region_id',
-        'periode_mulai',
-        'periode_akhir',
+        'tahun',
+        'bulan',
         'minggu',
-        'nilai_iph',
+        'perubahan_iph',
         'status',
         'keterangan',
         'created_by',
     ];
 
     protected $casts = [
-        'periode_mulai' => 'date',
-        'periode_akhir' => 'date',
-        'nilai_iph' => 'decimal:4',
+        'tahun' => 'integer',
+        'bulan' => 'integer',
+        'minggu' => 'integer',
+        'perubahan_iph' => 'decimal:4',
     ];
 
     public function region(): BelongsTo

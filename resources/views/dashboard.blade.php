@@ -127,14 +127,17 @@
                 </div>
                 <div class="p-6">
                     <h4 class="text-lg font-bold text-gray-900 mb-1">Kabupaten Mojokerto</h4>
-                    @if($iphData['current']->minggu)
-                        <p class="text-sm text-gray-500 mb-4">Minggu ke-{{ $iphData['current']->minggu }} ({{ \Carbon\Carbon::parse($iphData['current']->periode_mulai)->locale('id')->translatedFormat('d') }}–{{ \Carbon\Carbon::parse($iphData['current']->periode_akhir)->locale('id')->translatedFormat('d M Y') }})</p>
-                    @else
-                        <p class="text-sm text-gray-500 mb-4">{{ \Carbon\Carbon::parse($iphData['current']->periode_mulai)->locale('id')->translatedFormat('d M') }} – {{ \Carbon\Carbon::parse($iphData['current']->periode_akhir)->locale('id')->translatedFormat('d M Y') }}</p>
-                    @endif
+                    @php
+                        $bulanNames = [
+                            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                        ];
+                    @endphp
+                    <p class="text-sm text-gray-500 mb-4">Minggu ke-{{ $iphData['current']->minggu }} {{ $bulanNames[$iphData['current']->bulan] }} {{ $iphData['current']->tahun }}</p>
                     
                     <div class="flex items-baseline space-x-2 mb-2">
-                        <span class="text-4xl font-black text-gray-900">{{ number_format($iphData['current']->nilai_iph, 2, ',', '.') }}</span>
+                        <span class="text-4xl font-black text-gray-900">{{ number_format($iphData['current']->perubahan_iph, 4, ',', '.') }}</span>
                     </div>
                     
                     <div class="flex items-center text-sm mt-3">
@@ -286,7 +289,7 @@
         // --- Comparison Chart ---
         if (document.querySelector("#iphComparisonChart")) {
             const comparisonData = iphComparison.map(item => {
-                return item.has_data ? parseFloat(item.iph.nilai_iph) : null;
+                return item.has_data ? parseFloat(item.iph.perubahan_iph) : null;
             });
             
             const comparisonCategories = iphComparison.map(item => item.region.nama);

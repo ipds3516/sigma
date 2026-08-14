@@ -28,33 +28,37 @@ class IphTest extends TestCase
 
         IphIndex::create([
             'region_id' => $this->region3516->id,
-            'periode_mulai' => '2026-08-01',
-            'periode_akhir' => '2026-08-07',
-            'nilai_iph' => -0.5,
+            'tahun' => 2026,
+            'bulan' => 8,
+            'minggu' => 1,
+            'perubahan_iph' => -0.5,
             'created_by' => $user->id,
         ]);
         
         IphIndex::create([
             'region_id' => $this->region3516->id,
-            'periode_mulai' => '2026-08-08',
-            'periode_akhir' => '2026-08-14',
-            'nilai_iph' => -0.2,
+            'tahun' => 2026,
+            'bulan' => 8,
+            'minggu' => 2,
+            'perubahan_iph' => -0.2,
             'created_by' => $user->id,
         ]);
 
         IphIndex::create([
             'region_id' => $this->region3515->id,
-            'periode_mulai' => '2026-08-08',
-            'periode_akhir' => '2026-08-14',
-            'nilai_iph' => 1.5,
+            'tahun' => 2026,
+            'bulan' => 8,
+            'minggu' => 2,
+            'perubahan_iph' => 1.5,
             'created_by' => $user->id,
         ]);
         
         IphIndex::create([
             'region_id' => $this->regionOther->id,
-            'periode_mulai' => '2026-08-08',
-            'periode_akhir' => '2026-08-14',
-            'nilai_iph' => 2.5,
+            'tahun' => 2026,
+            'bulan' => 8,
+            'minggu' => 2,
+            'perubahan_iph' => 2.5,
             'created_by' => $user->id,
         ]);
     }
@@ -66,7 +70,7 @@ class IphTest extends TestCase
         
         $this->assertNotNull($latest);
         $this->assertEquals('3516', $latest->region->kode_kab_kota);
-        $this->assertEquals(-0.2, $latest->nilai_iph);
+        $this->assertEquals(-0.2, $latest->perubahan_iph);
     }
     
     public function test_primary_iph_change_calculates_correctly()
@@ -75,8 +79,8 @@ class IphTest extends TestCase
         $data = $service->getPrimaryIphChange();
         
         $this->assertTrue($data['has_data']);
-        $this->assertEquals(-0.2, $data['current']->nilai_iph);
-        $this->assertEquals(-0.5, $data['previous']->nilai_iph);
+        $this->assertEquals(-0.2, $data['current']->perubahan_iph);
+        $this->assertEquals(-0.5, $data['previous']->perubahan_iph);
         $this->assertEquals(0.3, round($data['change'], 1));
     }
 

@@ -37,34 +37,47 @@ class IphIndexResource extends Resource
                     ->required()
                     ->label('Region'),
                     
-                Forms\Components\DatePicker::make('periode_mulai')
+                Forms\Components\TextInput::make('tahun')
                     ->required()
-                    ->label('Periode Mulai'),
+                    ->numeric()
+                    ->minValue(2025)
+                    ->label('Tahun'),
                     
-                Forms\Components\DatePicker::make('periode_akhir')
+                Forms\Components\Select::make('bulan')
                     ->required()
-                    ->afterOrEqual('periode_mulai')
+                    ->options([
+                        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                    ])
+                    ->label('Bulan'),
+                    
+                Forms\Components\Select::make('minggu')
+                    ->required()
+                    ->options([
+                        1 => 'I',
+                        2 => 'II',
+                        3 => 'III',
+                        4 => 'IV',
+                        5 => 'V',
+                    ])
                     ->rule(
-                        fn (Forms\Get $get, ?IphIndex $record) => Rule::unique('iph_indices', 'periode_akhir')
+                        fn (Forms\Get $get, ?IphIndex $record) => Rule::unique('iph_indices', 'minggu')
                             ->where('region_id', $get('region_id'))
-                            ->where('periode_mulai', $get('periode_mulai'))
+                            ->where('tahun', $get('tahun'))
+                            ->where('bulan', $get('bulan'))
                             ->ignore($record)
                     )
                     ->validationMessages([
                         'unique' => 'Data IPH untuk region dan periode ini sudah ada.',
                     ])
-                    ->label('Periode Akhir'),
-                    
-                Forms\Components\TextInput::make('minggu')
-                    ->numeric()
-                    ->nullable()
                     ->label('Minggu'),
                     
-                Forms\Components\TextInput::make('nilai_iph')
+                Forms\Components\TextInput::make('perubahan_iph')
                     ->required()
                     ->numeric()
                     ->step('0.0001')
-                    ->label('Nilai IPH'),
+                    ->label('Perubahan IPH'),
                     
                 Forms\Components\Select::make('status')
                     ->options([
@@ -91,22 +104,25 @@ class IphIndexResource extends Resource
                     ->searchable()
                     ->sortable(),
                     
-                Tables\Columns\TextColumn::make('periode_mulai')
-                    ->label('Periode Mulai')
-                    ->date('d M Y')
+                Tables\Columns\TextColumn::make('tahun')
+                    ->label('Tahun')
                     ->sortable(),
                     
-                Tables\Columns\TextColumn::make('periode_akhir')
-                    ->label('Periode Akhir')
-                    ->date('d M Y')
+                Tables\Columns\TextColumn::make('bulan')
+                    ->label('Bulan')
+                    ->formatStateUsing(fn ($state) => [
+                        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                    ][$state] ?? $state)
                     ->sortable(),
                     
                 Tables\Columns\TextColumn::make('minggu')
                     ->label('Minggu')
                     ->sortable(),
                     
-                Tables\Columns\TextColumn::make('nilai_iph')
-                    ->label('Nilai IPH')
+                Tables\Columns\TextColumn::make('perubahan_iph')
+                    ->label('Perubahan IPH')
                     ->numeric(
                         decimalPlaces: 4,
                         decimalSeparator: ',',
@@ -130,11 +146,23 @@ class IphIndexResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->defaultSort('periode_mulai', 'desc')
+            ->defaultSort('tahun', 'desc')
+            ->defaultSort('bulan', 'desc')
+            ->defaultSort('minggu', 'desc')
             ->filters([
                 Tables\Filters\SelectFilter::make('region_id')
                     ->relationship('region', 'nama')
                     ->label('Region'),
+                Tables\Filters\SelectFilter::make('tahun')
+                    ->options(fn () => IphIndex::query()->distinct()->pluck('tahun', 'tahun')->toArray())
+                    ->label('Tahun'),
+                Tables\Filters\SelectFilter::make('bulan')
+                    ->options([
+                        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                    ])
+                    ->label('Bulan'),
                 Tables\Filters\SelectFilter::make('status')
                     ->options([
                         'Naik' => 'Naik',

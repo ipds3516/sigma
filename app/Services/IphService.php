@@ -17,7 +17,9 @@ class IphService
             ->whereHas('region', function ($q) {
                 $q->where('kode_kab_kota', '3516');
             })
-            ->orderBy('periode_akhir', 'desc')
+            ->orderBy('tahun', 'desc')
+            ->orderBy('bulan', 'desc')
+            ->orderBy('minggu', 'desc')
             ->orderBy('id', 'desc')
             ->first();
     }
@@ -39,8 +41,21 @@ class IphService
             ->whereHas('region', function ($q) {
                 $q->where('kode_kab_kota', '3516');
             })
-            ->where('periode_akhir', '<', $currentRecord->periode_akhir)
-            ->orderBy('periode_akhir', 'desc')
+            ->where(function ($q) use ($currentRecord) {
+                $q->where('tahun', '<', $currentRecord->tahun)
+                  ->orWhere(function ($q2) use ($currentRecord) {
+                      $q2->where('tahun', $currentRecord->tahun)
+                         ->where('bulan', '<', $currentRecord->bulan);
+                  })
+                  ->orWhere(function ($q3) use ($currentRecord) {
+                      $q3->where('tahun', $currentRecord->tahun)
+                         ->where('bulan', $currentRecord->bulan)
+                         ->where('minggu', '<', $currentRecord->minggu);
+                  });
+            })
+            ->orderBy('tahun', 'desc')
+            ->orderBy('bulan', 'desc')
+            ->orderBy('minggu', 'desc')
             ->orderBy('id', 'desc')
             ->first();
     }
@@ -65,7 +80,7 @@ class IphService
         
         $change = null;
         if ($previous) {
-            $change = (float) $current->nilai_iph - (float) $previous->nilai_iph;
+            $change = (float) $current->perubahan_iph - (float) $previous->perubahan_iph;
         }
 
         return [
@@ -78,19 +93,27 @@ class IphService
 
     /**
      * Get latest IPH for the four configured regions for comparison.
+     * It uses the exact SAME tahun, bulan, minggu as the primary region's latest record.
      */
     public function getLatestComparison(): Collection
     {
         $targetKodes = ['3515', '3516', '3517', '3576'];
         $regions = Region::whereIn('kode_kab_kota', $targetKodes)->get();
         
+        $primaryLatest = $this->getLatestForPrimaryRegion();
+        
         $comparison = collect();
 
         foreach ($regions as $region) {
-            $latestIph = IphIndex::where('region_id', $region->id)
-                ->orderBy('periode_akhir', 'desc')
-                ->orderBy('id', 'desc')
-                ->first();
+            $latestIph = null;
+            
+            if ($primaryLatest) {
+                $latestIph = IphIndex::where('region_id', $region->id)
+                    ->where('tahun', $primaryLatest->tahun)
+                    ->where('bulan', $primaryLatest->bulan)
+                    ->where('minggu', $primaryLatest->minggu)
+                    ->first();
+            }
                 
             $comparison->push([
                 'region' => $region,
@@ -112,18 +135,19 @@ class IphService
         $primaryRegion = Region::where('kode_kab_kota', '3516')->first();
         if (!$primaryRegion) return ['dates' => [], 'series' => []];
 
-        // Fetch distinct latest periods across all targeted regions to build a unified timeline
         $targetKodes = ['3515', '3516', '3517', '3576'];
         
-        // Find latest unique periode_akhir dates
+        // Find latest unique periods
         $periods = IphIndex::whereHas('region', function ($q) use ($targetKodes) {
                 $q->whereIn('kode_kab_kota', $targetKodes);
             })
-            ->select('periode_akhir')
+            ->select('tahun', 'bulan', 'minggu')
             ->distinct()
-            ->orderBy('periode_akhir', 'desc')
+            ->orderBy('tahun', 'desc')
+            ->orderBy('bulan', 'desc')
+            ->orderBy('minggu', 'desc')
             ->limit($limit)
-            ->pluck('periode_akhir')
+            ->get()
             ->toArray();
             
         // We want chronologically ascending for the chart
@@ -139,10 +163,12 @@ class IphService
             $data = [];
             foreach ($periods as $period) {
                 $record = IphIndex::where('region_id', $region->id)
-                    ->where('periode_akhir', $period)
+                    ->where('tahun', $period['tahun'])
+                    ->where('bulan', $period['bulan'])
+                    ->where('minggu', $period['minggu'])
                     ->first();
                     
-                $data[] = $record ? (float) $record->nilai_iph : null;
+                $data[] = $record ? (float) $record->perubahan_iph : null;
             }
             
             $series[] = [
@@ -152,9 +178,15 @@ class IphService
             ];
         }
 
-        // Format dates for display
-        $formattedDates = array_map(function($date) {
-            return \Carbon\Carbon::parse($date)->locale('id')->translatedFormat('d M Y');
+        // Format labels for display
+        $formattedDates = array_map(function($period) {
+            $bulanNames = [
+                1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+                5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
+                9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des'
+            ];
+            $bulanName = $bulanNames[$period['bulan']] ?? $period['bulan'];
+            return "M" . $period['minggu'] . " " . $bulanName . " " . $period['tahun'];
         }, $periods);
 
         return [
