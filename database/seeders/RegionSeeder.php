@@ -37,6 +37,12 @@ class RegionSeeder extends Seeder
                 'nama' => 'Kota Mojokerto',
                 'is_primary' => false,
             ],
+            [
+                'kode_provinsi' => '35',
+                'kode_kab_kota' => '35',
+                'nama' => 'Provinsi Jawa Timur',
+                'is_primary' => false,
+            ],
         ];
 
         foreach ($regions as $regionData) {

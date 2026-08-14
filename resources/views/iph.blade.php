@@ -77,6 +77,106 @@
             <div id="iphTrendChart" class="w-full h-96"></div>
         </div>
     @endif
+
+    <!-- Analytical Table -->
+    <h3 class="text-lg font-bold text-gray-800 mb-4">Rincian Perkembangan IPH Mingguan</h3>
+    
+    <!-- Filter Form -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
+        <form method="GET" action="{{ url('/iph') }}" class="flex flex-wrap gap-4 items-end">
+            <div>
+                <label for="start_periode" class="block text-sm font-medium text-gray-700 mb-1">Periode Awal</label>
+                <input type="month" id="start_periode" name="start_periode" value="{{ $startPeriode }}" class="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2">
+            </div>
+            <div>
+                <label for="end_periode" class="block text-sm font-medium text-gray-700 mb-1">Periode Akhir</label>
+                <input type="month" id="end_periode" name="end_periode" value="{{ $endPeriode }}" class="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2">
+            </div>
+            <div>
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow-sm transition-colors">
+                    Filter
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-8">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left text-gray-500 min-w-max border-collapse">
+                <thead class="text-xs text-gray-700 bg-gray-100 uppercase sticky top-0 z-10">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 border-b border-gray-200 text-center">Bulan & Tahun</th>
+                        <th scope="col" class="px-4 py-3 border-b border-gray-200 text-center">Minggu Ke-</th>
+                        <th scope="col" class="px-4 py-3 border-b border-gray-200 text-center bg-blue-50">IPH Kab. Mojokerto</th>
+                        <th scope="col" class="px-4 py-3 border-b border-gray-200 text-center">IPH Kab. Sidoarjo</th>
+                        <th scope="col" class="px-4 py-3 border-b border-gray-200 text-center">IPH Kab. Jombang</th>
+                        <th scope="col" class="px-4 py-3 border-b border-gray-200 text-center">IPH Kota Mojokerto</th>
+                        <th scope="col" class="px-4 py-3 border-b border-gray-200">Komoditas yang Mempengaruhi IPH Kab. Mojokerto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($analyticalMatrix as $row)
+                        <tr class="bg-white border-b hover:bg-gray-50">
+                            <td class="px-4 py-3 text-center whitespace-nowrap">
+                                {{ $bulanNames[$row['bulan']] }} {{ $row['tahun'] }}
+                            </td>
+                            <td class="px-4 py-3 text-center font-medium">
+                                {{ ['1' => 'I', '2' => 'II', '3' => 'III', '4' => 'IV', '5' => 'V'][$row['minggu']] ?? $row['minggu'] }}
+                            </td>
+                            <td class="px-4 py-3 text-center font-bold bg-blue-50">
+                                @if(isset($row['regions']['3516']))
+                                    {{ number_format($row['regions']['3516'], 4, ',', '.') }}
+                                @else
+                                    <span class="text-gray-300">-</span>
+                                @endif
+                            </td>
+                            <td class="px-4 py-3 text-center">
+                                @if(isset($row['regions']['3515']))
+                                    {{ number_format($row['regions']['3515'], 4, ',', '.') }}
+                                @else
+                                    <span class="text-gray-300">-</span>
+                                @endif
+                            </td>
+                            <td class="px-4 py-3 text-center">
+                                @if(isset($row['regions']['3517']))
+                                    {{ number_format($row['regions']['3517'], 4, ',', '.') }}
+                                @else
+                                    <span class="text-gray-300">-</span>
+                                @endif
+                            </td>
+                            <td class="px-4 py-3 text-center">
+                                @if(isset($row['regions']['3576']))
+                                    {{ number_format($row['regions']['3576'], 4, ',', '.') }}
+                                @else
+                                    <span class="text-gray-300">-</span>
+                                @endif
+                            </td>
+                            <td class="px-4 py-3 text-sm text-gray-700">
+                                @if(isset($row['commodities']) && $row['commodities']->count() > 0)
+                                    @php
+                                        $commodityStrings = [];
+                                        foreach($row['commodities'] as $com) {
+                                            $commodityStrings[] = $com->nama_komoditas . ' (' . number_format($com->andil, 4, ',', '.') . ')';
+                                        }
+                                        echo implode(', ', $commodityStrings);
+                                    @endphp
+                                @else
+                                    <span class="text-gray-400 italic">Tidak ada rincian komoditas</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="px-6 py-12 text-center text-gray-500">
+                                <p class="text-lg font-medium text-gray-900">Data IPH tidak ditemukan pada rentang periode ini.</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 @endif
 
 @endsection

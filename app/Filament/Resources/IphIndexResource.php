@@ -32,7 +32,7 @@ class IphIndexResource extends Resource
                     ->relationship(
                         'region', 
                         'nama',
-                        fn (Builder $query) => $query->whereIn('kode_kab_kota', ['3515', '3516', '3517', '3576'])
+                        fn (Builder $query) => $query->whereIn('kode_kab_kota', ['35', '3515', '3516', '3517', '3576'])
                     )
                     ->required()
                     ->label('Region'),
@@ -40,6 +40,7 @@ class IphIndexResource extends Resource
                 Forms\Components\TextInput::make('tahun')
                     ->required()
                     ->numeric()
+                    ->default(2026)
                     ->minValue(2025)
                     ->label('Tahun'),
                     
@@ -87,6 +88,34 @@ class IphIndexResource extends Resource
                     ])
                     ->nullable()
                     ->label('Status'),
+                    
+                Forms\Components\Repeater::make('commodities')
+                    ->relationship('commodities')
+                    ->schema([
+                        Forms\Components\Select::make('nama_komoditas')
+                            ->options(\App\Models\Variant::pluck('nama', 'nama'))
+                            ->searchable()
+                            ->required()
+                            ->label('Nama Komoditas'),
+                        Forms\Components\TextInput::make('andil')
+                            ->required()
+                            ->numeric()
+                            ->step('0.0001')
+                            ->label('Andil'),
+                        Forms\Components\TextInput::make('urutan')
+                            ->required()
+                            ->numeric()
+                            ->default(0)
+                            ->label('Urutan'),
+                        Forms\Components\Select::make('variant_id')
+                            ->relationship('variant', 'nama')
+                            ->nullable()
+                            ->searchable()
+                            ->label('Variant SP2KP (Opsional)'),
+                    ])
+                    ->columns(4)
+                    ->columnSpanFull()
+                    ->label('Komoditas Penyumbang'),
                     
                 Forms\Components\Textarea::make('keterangan')
                     ->nullable()

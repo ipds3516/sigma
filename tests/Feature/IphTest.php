@@ -115,4 +115,31 @@ class IphTest extends TestCase
         $response = $this->get('/iph');
         $response->assertStatus(200);
     }
+    
+    public function test_iph_can_have_multiple_commodities()
+    {
+        $iph = IphIndex::where('region_id', $this->region3516->id)->first();
+        
+        $iph->commodities()->create([
+            'nama_komoditas' => 'Beras',
+            'andil' => 0.05,
+            'urutan' => 1
+        ]);
+        
+        $iph->commodities()->create([
+            'nama_komoditas' => 'Cabai',
+            'andil' => 0.02,
+            'urutan' => 2
+        ]);
+        
+        $this->assertCount(2, $iph->commodities);
+        $this->assertEquals('Beras', $iph->commodities->first()->nama_komoditas);
+    }
+    
+    public function test_iph_page_filters_by_month_range()
+    {
+        $response = $this->get('/iph?start_periode=2026-08&end_periode=2026-08');
+        $response->assertStatus(200);
+        $response->assertSee('Agustus 2026');
+    }
 }
