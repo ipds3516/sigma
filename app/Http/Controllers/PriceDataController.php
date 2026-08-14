@@ -13,8 +13,11 @@ class PriceDataController extends Controller
     {
         $region = Region::where('kode_kab_kota', '3516')->firstOrFail();
         
-        $variants = Variant::where('is_active', true)->where('is_public', true)->orderBy('nama')->get();
-        
+        // Base query for all active variants
+        $variantsQuery = Variant::where('is_active', true)
+            ->where('is_public', true)
+            ->orderBy('nama');
+            
         $startDate = $request->input('start_date');
         $endDate = $request->input('end_date');
         $variantId = $request->input('variant_id');
@@ -25,46 +28,118 @@ class PriceDataController extends Controller
             'variant_id' => 'nullable|exists:variants,id',
         ]);
         
-        if (!$startDate || !$endDate) {
-            $latestDates = DailyPrice::where('region_id', $region->id)
-                ->whereNotNull('harga')
-                ->select('tanggal')
-                ->distinct()
-                ->orderBy('tanggal', 'desc')
-                ->limit(7)
-                ->pluck('tanggal')
-                ->toArray();
-                
-            $latestDates = array_map(function($date) {
-                return $date instanceof \Carbon\Carbon ? $date->format('Y-m-d') : (string) $date;
-            }, $latestDates);
+        // Determine the dates to display
+        $datesQuery = DailyPrice::where('region_id', $region->id)
+            ->whereNotNull('harga')
+            ->select('tanggal')
+            ->distinct();
 
-            if (!empty($latestDates)) {
-                if (!$endDate) $endDate = max($latestDates);
-                if (!$startDate) $startDate = min($latestDates);
-            } else {
-                $startDate = now()->format('Y-m-d');
-                $endDate = now()->format('Y-m-d');
+        if ($startDate && $endDate) {
+            $datesQuery->whereBetween('tanggal', [$startDate, $endDate])
+                ->orderBy('tanggal', 'asc');
+            $latestDates = $datesQuery->pluck('tanggal')->toArray();
+        } else {
+            $datesQuery->orderBy('tanggal', 'desc')->limit(7);
+            $latestDates = $datesQuery->pluck('tanggal')->toArray();
+            // Sort ascending for display (oldest to newest)
+            sort($latestDates);
+        }
+        
+        $latestDates = array_map(function($date) {
+            return $date instanceof \Carbon\Carbon ? $date->format('Y-m-d') : (string) $date;
+        }, $latestDates);
+
+        if (!empty($latestDates)) {
+            if (!$endDate) $endDate = max($latestDates);
+            if (!$startDate) $startDate = min($latestDates);
+        } else {
+            $startDate = now()->format('Y-m-d');
+            $endDate = now()->format('Y-m-d');
+        }
+
+        // CSV Export logic
+        if ($request->has('export') && $request->input('export') === 'csv') {
+            $exportQuery = DailyPrice::with('variant')
+                ->where('region_id', $region->id)
+                ->whereBetween('tanggal', [$startDate, $endDate]);
+                
+            if ($variantId) {
+                $exportQuery->where('variant_id', $variantId);
+            }
+            
+            $exportQuery->orderBy('tanggal', 'desc')->orderBy('variant_id', 'asc');
+            return $this->exportCsv($exportQuery->get());
+        }
+
+        // Apply variant filter
+        if ($variantId) {
+            $variantsQuery->where('id', $variantId);
+        }
+        
+        // Paginate variants
+        $variantsPaginated = $variantsQuery->paginate(20)->withQueryString();
+        $allVariantsList = Variant::where('is_active', true)->where('is_public', true)->orderBy('nama')->get();
+        
+        // Build the matrix for paginated variants
+        $matrix = [];
+        $paginatedVariantIds = $variantsPaginated->pluck('id')->toArray();
+        
+        if (!empty($paginatedVariantIds) && !empty($latestDates)) {
+            $minDate = min($latestDates);
+            
+            // Fetch all prices for these variants within the date range
+            $pricesInRange = DailyPrice::where('region_id', $region->id)
+                ->whereIn('variant_id', $paginatedVariantIds)
+                ->whereIn('tanggal', $latestDates)
+                ->get()
+                ->groupBy('variant_id');
+                
+            // Fetch the immediate previous price for each variant before the minDate
+            // This is needed to calculate the delta for the first column
+            $previousPrices = DailyPrice::where('region_id', $region->id)
+                ->whereIn('variant_id', $paginatedVariantIds)
+                ->where('tanggal', '<', $minDate)
+                ->whereNotNull('harga')
+                ->orderBy('tanggal', 'desc')
+                ->get()
+                ->groupBy('variant_id');
+                
+            foreach ($variantsPaginated as $variant) {
+                $variantPrices = isset($pricesInRange[$variant->id]) ? $pricesInRange[$variant->id]->keyBy(function($p) { return $p->tanggal instanceof \Carbon\Carbon ? $p->tanggal->format('Y-m-d') : $p->tanggal; }) : collect();
+                
+                // Get the latest available price before the minimum date
+                $lastKnownPrice = isset($previousPrices[$variant->id]) ? $previousPrices[$variant->id]->first()->harga : null;
+                
+                $matrixRow = [];
+                
+                foreach ($latestDates as $date) {
+                    $currentPriceRecord = $variantPrices->get($date);
+                    $currentPrice = $currentPriceRecord ? $currentPriceRecord->harga : null;
+                    
+                    $deltaRp = null;
+                    $deltaPct = null;
+                    
+                    if ($currentPrice !== null && $lastKnownPrice !== null) {
+                        $deltaRp = $currentPrice - $lastKnownPrice;
+                        $deltaPct = $lastKnownPrice > 0 ? ($deltaRp / $lastKnownPrice) * 100 : 0;
+                    }
+                    
+                    $matrixRow[$date] = [
+                        'harga' => $currentPrice,
+                        'delta_rp' => $deltaRp,
+                        'delta_pct' => $deltaPct,
+                    ];
+                    
+                    if ($currentPrice !== null) {
+                        $lastKnownPrice = $currentPrice;
+                    }
+                }
+                
+                $matrix[$variant->id] = $matrixRow;
             }
         }
         
-        $query = DailyPrice::with('variant')
-            ->where('region_id', $region->id)
-            ->whereBetween('tanggal', [$startDate, $endDate]);
-            
-        if ($variantId) {
-            $query->where('variant_id', $variantId);
-        }
-        
-        $query->orderBy('tanggal', 'desc')->orderBy('variant_id', 'asc');
-        
-        if ($request->has('export') && $request->input('export') === 'csv') {
-            return $this->exportCsv($query->get());
-        }
-        
-        $prices = $query->paginate(50)->withQueryString();
-        
-        return view('data-harga', compact('prices', 'variants', 'startDate', 'endDate', 'variantId'));
+        return view('data-harga', compact('variantsPaginated', 'allVariantsList', 'matrix', 'latestDates', 'startDate', 'endDate', 'variantId'));
     }
     
     protected function exportCsv($data)

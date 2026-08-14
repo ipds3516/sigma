@@ -26,7 +26,7 @@
             <label for="variant_id" class="block text-sm font-medium text-gray-700 mb-1">Komoditas</label>
             <select id="variant_id" name="variant_id" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2">
                 <option value="">Semua Komoditas</option>
-                @foreach($variants as $variant)
+                @foreach($allVariantsList as $variant)
                     <option value="{{ $variant->id }}" {{ request('variant_id') == $variant->id ? 'selected' : '' }}>
                         {{ $variant->nama }}
                     </option>
@@ -60,7 +60,7 @@
     <div class="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
         <h3 class="font-semibold text-gray-800">Hasil Pengecekan Harga</h3>
         
-        @if($prices->total() > 0)
+        @if($variantsPaginated->total() > 0 && !empty($latestDates))
             <form method="GET" action="{{ url('/data-harga') }}">
                 <input type="hidden" name="start_date" value="{{ request('start_date', $startDate) }}">
                 <input type="hidden" name="end_date" value="{{ request('end_date', $endDate) }}">
@@ -74,52 +74,86 @@
         @endif
     </div>
 
-    <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left text-gray-500">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+    <div class="overflow-x-auto relative shadow-inner">
+        <table class="w-full text-sm text-left text-gray-500 min-w-max border-collapse">
+            <thead class="text-xs text-gray-700 bg-gray-100 uppercase sticky top-0 z-20">
                 <tr>
-                    <th scope="col" class="px-6 py-3 w-16 text-center">No</th>
-                    <th scope="col" class="px-6 py-3">Tanggal</th>
-                    <th scope="col" class="px-6 py-3">Komoditas</th>
-                    <th scope="col" class="px-6 py-3 text-right">Harga</th>
-                    <th scope="col" class="px-6 py-3">Satuan</th>
-                    <th scope="col" class="px-6 py-3 text-center">Status</th>
+                    <th scope="col" rowspan="2" class="px-4 py-3 text-center border-b border-gray-200 sticky left-0 z-20 bg-gray-100 min-w-[50px] shadow-[1px_0_0_0_#e5e7eb]">No</th>
+                    <th scope="col" rowspan="2" class="px-4 py-3 border-b border-gray-200 sticky left-[50px] z-20 bg-gray-100 min-w-[200px] shadow-[1px_0_0_0_#e5e7eb]">Komoditas</th>
+                    <th scope="col" rowspan="2" class="px-4 py-3 border-b border-gray-200 sticky left-[250px] z-20 bg-gray-100 min-w-[80px] shadow-[2px_0_4px_-1px_rgba(0,0,0,0.1)]">Satuan</th>
+                    
+                    @foreach($latestDates as $date)
+                        <th scope="col" colspan="3" class="px-4 py-2 text-center border-b border-r border-gray-300 bg-gray-50">
+                            {{ \Carbon\Carbon::parse($date)->locale('id')->translatedFormat('j M Y') }}
+                        </th>
+                    @endforeach
+                </tr>
+                <tr>
+                    @foreach($latestDates as $date)
+                        <th scope="col" class="px-3 py-2 text-right border-b border-gray-200 bg-gray-50 min-w-[90px]">Harga</th>
+                        <th scope="col" class="px-3 py-2 text-right border-b border-gray-200 bg-gray-50 min-w-[100px]">Δ Rp</th>
+                        <th scope="col" class="px-3 py-2 text-right border-b border-r border-gray-300 bg-gray-50 min-w-[90px]">Δ %</th>
+                    @endforeach
                 </tr>
             </thead>
             <tbody>
-                @forelse($prices as $index => $price)
+                @forelse($variantsPaginated as $index => $variant)
                     <tr class="bg-white border-b hover:bg-gray-50">
-                        <td class="px-6 py-4 text-center">{{ $prices->firstItem() + $index }}</td>
-                        <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">
-                            {{ \Carbon\Carbon::parse($price->tanggal)->locale('id')->translatedFormat('d F Y') }}
+                        <td class="px-4 py-3 text-center font-medium text-gray-900 sticky left-0 z-10 bg-white group-hover:bg-gray-50 shadow-[1px_0_0_0_#e5e7eb]">
+                            {{ $variantsPaginated->firstItem() + $index }}
                         </td>
-                        <td class="px-6 py-4 font-medium text-gray-900">
-                            {{ $price->variant->nama ?? '-' }}
+                        <td class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-gray-50 shadow-[1px_0_0_0_#e5e7eb]">
+                            {{ $variant->nama }}
                         </td>
-                        <td class="px-6 py-4 text-right font-bold text-gray-900">
-                            @if($price->harga !== null)
-                                Rp{{ number_format($price->harga, 0, ',', '.') }}
-                            @else
-                                <span class="text-gray-400 font-normal">-</span>
-                            @endif
+                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap sticky left-[250px] z-10 bg-white group-hover:bg-gray-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.05)]">
+                            {{ $variant->satuan }}
                         </td>
-                        <td class="px-6 py-4">
-                            {{ $price->variant->satuan ?? '-' }}
-                        </td>
-                        <td class="px-6 py-4 text-center">
-                            @if($price->harga !== null)
-                                <span class="inline-flex px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Tersedia</span>
-                            @else
-                                <span class="inline-flex px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">Tidak Tersedia</span>
-                            @endif
-                        </td>
+                        
+                        @foreach($latestDates as $date)
+                            @php
+                                $cellData = $matrix[$variant->id][$date] ?? ['harga' => null, 'delta_rp' => null, 'delta_pct' => null];
+                                $harga = $cellData['harga'];
+                                $deltaRp = $cellData['delta_rp'];
+                                $deltaPct = $cellData['delta_pct'];
+                                
+                                $isUp = $deltaRp > 0;
+                                $isDown = $deltaRp < 0;
+                                $isNeutral = $deltaRp === 0 || $deltaRp === 0.0;
+                                
+                                $colorClass = $isUp ? 'text-red-600' : ($isDown ? 'text-green-600' : 'text-gray-500');
+                                $sign = $isUp ? '+' : '';
+                            @endphp
+                            
+                            <td class="px-3 py-3 text-right font-bold text-gray-900 border-l border-gray-100">
+                                @if($harga !== null)
+                                    {{ number_format($harga, 0, ',', '.') }}
+                                @else
+                                    <span class="text-gray-300 font-normal">-</span>
+                                @endif
+                            </td>
+                            
+                            <td class="px-3 py-3 text-right text-xs {{ $colorClass }}">
+                                @if($harga !== null && $deltaRp !== null)
+                                    {{ $sign }}{{ number_format($deltaRp, 0, ',', '.') }}
+                                @else
+                                    <span class="text-gray-300 font-normal">-</span>
+                                @endif
+                            </td>
+                            
+                            <td class="px-3 py-3 text-right text-xs {{ $colorClass }} border-r border-gray-200">
+                                @if($harga !== null && $deltaPct !== null)
+                                    {{ $sign }}{{ number_format($deltaPct, 2, ',', '.') }}%
+                                @else
+                                    <span class="text-gray-300 font-normal">-</span>
+                                @endif
+                            </td>
+                        @endforeach
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                        <td colspan="{{ 3 + (count($latestDates) * 3) }}" class="px-6 py-12 text-center text-gray-500 sticky left-0">
                             <svg class="w-12 h-12 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                             <p class="text-lg font-medium text-gray-900">Data tidak ditemukan untuk filter yang dipilih.</p>
-                            <p class="text-sm mt-1">Silakan sesuaikan filter tanggal atau komoditas.</p>
                         </td>
                     </tr>
                 @endforelse
@@ -127,9 +161,9 @@
         </table>
     </div>
     
-    @if($prices->hasPages())
+    @if($variantsPaginated->hasPages())
         <div class="p-4 border-t border-gray-200">
-            {{ $prices->links() }}
+            {{ $variantsPaginated->links() }}
         </div>
     @endif
 </div>
