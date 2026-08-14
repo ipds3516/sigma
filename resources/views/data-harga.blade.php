@@ -76,11 +76,11 @@
 
     <div class="overflow-x-auto relative shadow-inner">
         <table class="w-full text-sm text-left text-gray-500 min-w-max border-collapse">
-            <thead class="text-xs text-gray-700 bg-gray-100 uppercase sticky top-0 z-20">
+            <thead class="text-xs text-gray-700 bg-gray-100 uppercase sticky top-0 z-30">
                 <tr>
-                    <th scope="col" rowspan="2" class="px-4 py-3 text-center border-b border-gray-200 sticky left-0 z-20 bg-gray-100 min-w-[50px] shadow-[1px_0_0_0_#e5e7eb]">No</th>
-                    <th scope="col" rowspan="2" class="px-4 py-3 border-b border-gray-200 sticky left-[50px] z-20 bg-gray-100 min-w-[200px] shadow-[1px_0_0_0_#e5e7eb]">Komoditas</th>
-                    <th scope="col" rowspan="2" class="px-4 py-3 border-b border-gray-200 sticky left-[250px] z-20 bg-gray-100 min-w-[80px] shadow-[2px_0_4px_-1px_rgba(0,0,0,0.1)]">Satuan</th>
+                    <th scope="col" rowspan="2" class="px-4 py-3 text-center border-b border-gray-200 md:sticky md:left-0 md:z-20 bg-gray-100 min-w-[50px] md:shadow-[1px_0_0_0_#e5e7eb]">No</th>
+                    <th scope="col" rowspan="2" class="px-4 py-3 border-b border-gray-200 sticky left-0 md:left-[50px] z-20 bg-gray-100 min-w-[150px] md:min-w-[200px] shadow-[1px_0_0_0_#e5e7eb]">Komoditas</th>
+                    <th scope="col" rowspan="2" class="px-4 py-3 border-b border-gray-200 md:sticky md:left-[250px] md:z-20 bg-gray-100 min-w-[80px] md:shadow-[2px_0_4px_-1px_rgba(0,0,0,0.1)]">Satuan</th>
                     
                     @foreach($latestDates as $date)
                         <th scope="col" colspan="3" class="px-4 py-2 text-center border-b border-r border-gray-300 bg-gray-50">
@@ -98,14 +98,14 @@
             </thead>
             <tbody>
                 @forelse($variantsPaginated as $index => $variant)
-                    <tr class="bg-white border-b hover:bg-gray-50">
-                        <td class="px-4 py-3 text-center font-medium text-gray-900 sticky left-0 z-10 bg-white group-hover:bg-gray-50 shadow-[1px_0_0_0_#e5e7eb]">
+                    <tr class="bg-white border-b hover:bg-gray-50 group">
+                        <td class="px-4 py-3 text-center font-medium text-gray-900 md:sticky md:left-0 md:z-10 bg-white group-hover:bg-gray-50 md:shadow-[1px_0_0_0_#e5e7eb]">
                             {{ $variantsPaginated->firstItem() + $index }}
                         </td>
-                        <td class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap sticky left-[50px] z-10 bg-white group-hover:bg-gray-50 shadow-[1px_0_0_0_#e5e7eb]">
+                        <td class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap sticky left-0 md:left-[50px] z-10 bg-white group-hover:bg-gray-50 shadow-[1px_0_0_0_#e5e7eb]">
                             {{ $variant->nama }}
                         </td>
-                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap sticky left-[250px] z-10 bg-white group-hover:bg-gray-50 shadow-[2px_0_4px_-1px_rgba(0,0,0,0.05)]">
+                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap md:sticky md:left-[250px] md:z-10 bg-white group-hover:bg-gray-50 md:shadow-[2px_0_4px_-1px_rgba(0,0,0,0.05)]">
                             {{ $variant->satuan }}
                         </td>
                         
