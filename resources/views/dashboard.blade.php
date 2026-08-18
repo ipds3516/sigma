@@ -95,10 +95,10 @@
                     
                     <div class="shrink-0">
                         @if(!empty($item['icon_path']))
-                            <img src="{{ Storage::url($item['icon_path']) }}" alt="{{ $item['variant_name'] }}" class="w-16 h-16 sm:w-20 sm:h-20 object-contain">
+                            <img src="{{ Storage::url($item['icon_path']) }}" alt="{{ $item['variant_name'] }}" class="w-20 h-20 sm:w-28 sm:h-28 object-contain">
                         @else
-                            <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gray-50 rounded-full flex items-center justify-center border border-gray-100">
-                                <svg class="w-8 h-8 sm:w-10 sm:h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                            <div class="w-20 h-20 sm:w-28 sm:h-28 bg-gray-50 rounded-full flex items-center justify-center border border-gray-100">
+                                <svg class="w-10 h-10 sm:w-14 sm:h-14 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
                             </div>
                         @endif
                     </div>

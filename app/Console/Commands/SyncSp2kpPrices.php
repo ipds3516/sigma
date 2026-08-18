@@ -53,9 +53,10 @@ class SyncSp2kpPrices extends Command
             return Command::FAILURE;
         }
 
-        // Check if data is already fully synchronized for today.
+        // Check if data is already fully synchronized for today (only count non-null prices).
         $existingCount = DailyPrice::where('region_id', $region->id)
             ->where('tanggal', $targetDate)
+            ->whereNotNull('harga')
             ->whereIn('variant_id', $variants->pluck('id'))
             ->count();
             
