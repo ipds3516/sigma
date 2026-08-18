@@ -43,6 +43,12 @@ class VariantResource extends Resource
                     ->label('Is Public'),
                 Forms\Components\Toggle::make('is_active')
                     ->label('Is Active'),
+                Forms\Components\FileUpload::make('icon_path')
+                    ->label('Icon Komoditas')
+                    ->disk('public')
+                    ->directory('commodity-icons')
+                    ->acceptedFileTypes(['image/svg+xml', 'image/png', 'image/webp', 'image/jpeg', 'image/jpg'])
+                    ->maxSize(2048),
             ]);
     }
 
@@ -50,6 +56,11 @@ class VariantResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('icon_path')
+                    ->label('Icon')
+                    ->disk('public')
+                    ->circular()
+                    ->defaultImageUrl(url('/sigma.svg')),
                 Tables\Columns\TextColumn::make('sp2kp_variant_id')
                     ->label('SP2KP ID')
                     ->searchable()

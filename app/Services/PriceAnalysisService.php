@@ -106,6 +106,7 @@ class PriceAnalysisService
                 'variant_id' => $currentRecord->variant_id,
                 'variant_name' => $currentRecord->variant->nama ?? '',
                 'unit' => $currentRecord->variant->satuan ?? '',
+                'icon_path' => $currentRecord->variant->icon_path ?? null,
                 'date' => $targetDate,
                 'current_price' => $currentPrice,
                 'previous_date' => $previousRecord->tanggal,

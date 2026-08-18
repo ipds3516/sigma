@@ -16,6 +16,7 @@ class Variant extends Model
         'kode',
         'komoditas',
         'satuan',
+        'icon_path',
         'is_public',
         'is_active',
     ];

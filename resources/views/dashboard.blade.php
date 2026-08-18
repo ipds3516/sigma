@@ -61,34 +61,47 @@
                     <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 text-gray-800 font-bold text-sm">#{{ $index + 1 }}</span>
                 </div>
                 
-                <div class="p-6">
-                    <div class="inline-flex px-2.5 py-1 rounded-full text-xs font-medium bg-{{ $color }}-100 text-{{ $color }}-800 mb-3">
-                        Status: {{ $item['warning_level'] }}
+                <div class="p-6 flex items-center justify-between gap-4 relative z-10">
+                    <div class="flex-1">
+                        <div class="mb-5">
+                            <div class="inline-flex px-2.5 py-1 rounded-full text-xs font-medium bg-{{ $color }}-100 text-{{ $color }}-800 mb-3">
+                                Status: {{ $item['warning_level'] }}
+                            </div>
+                            <h4 class="text-xl font-bold text-gray-900 leading-tight">{{ $item['variant_name'] }}</h4>
+                            <p class="text-sm text-gray-500 mt-0.5">Per {{ $item['unit'] }}</p>
+                        </div>
+                        
+                        <div class="flex items-end space-x-3 mb-1">
+                            <span class="text-3xl font-bold text-gray-900">Rp{{ number_format($item['current_price'], 0, ',', '.') }}</span>
+                        </div>
+                        
+                        <div class="flex items-center mt-3 text-sm">
+                            <span class="font-medium {{ $isUp ? 'text-red-600' : ($isDown ? 'text-green-600' : 'text-gray-600') }} flex items-center">
+                                @if($isUp)
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                                @elseif($isDown)
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
+                                @else
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
+                                @endif
+                                {{ $sign }}Rp{{ number_format(abs($item['delta_price']), 0, ',', '.') }} ({{ $sign }}{{ number_format($item['percentage_change'], 2, ',', '.') }}%)
+                            </span>
+                        </div>
+                        
+                        <p class="text-xs text-gray-500 mt-2 border-t border-gray-100 pt-3">
+                            Berubah dari Rp{{ number_format($item['previous_price'], 0, ',', '.') }} ({{ \Carbon\Carbon::parse($item['previous_date'])->format('d M') }})
+                        </p>
                     </div>
                     
-                    <h4 class="text-xl font-bold text-gray-900">{{ $item['variant_name'] }}</h4>
-                    <p class="text-sm text-gray-500 mb-4">Per {{ $item['unit'] }}</p>
-                    
-                    <div class="flex items-end space-x-3 mb-1">
-                        <span class="text-3xl font-bold text-gray-900">Rp{{ number_format($item['current_price'], 0, ',', '.') }}</span>
+                    <div class="shrink-0">
+                        @if(!empty($item['icon_path']))
+                            <img src="{{ Storage::url($item['icon_path']) }}" alt="{{ $item['variant_name'] }}" class="w-16 h-16 sm:w-20 sm:h-20 object-contain">
+                        @else
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gray-50 rounded-full flex items-center justify-center border border-gray-100">
+                                <svg class="w-8 h-8 sm:w-10 sm:h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                            </div>
+                        @endif
                     </div>
-                    
-                    <div class="flex items-center mt-3 text-sm">
-                        <span class="font-medium {{ $isUp ? 'text-red-600' : ($isDown ? 'text-green-600' : 'text-gray-600') }} flex items-center">
-                            @if($isUp)
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                            @elseif($isDown)
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
-                            @else
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
-                            @endif
-                            {{ $sign }}Rp{{ number_format(abs($item['delta_price']), 0, ',', '.') }} ({{ $sign }}{{ number_format($item['percentage_change'], 2, ',', '.') }}%)
-                        </span>
-                    </div>
-                    
-                    <p class="text-xs text-gray-500 mt-2 border-t border-gray-100 pt-3">
-                        Berubah dari Rp{{ number_format($item['previous_price'], 0, ',', '.') }} ({{ \Carbon\Carbon::parse($item['previous_date'])->format('d M') }})
-                    </p>
                 </div>
             </div>
         @endforeach
