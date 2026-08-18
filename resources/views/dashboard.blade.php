@@ -243,7 +243,10 @@
             },
             colors: ['#ef4444', '#f59e0b', '#3b82f6'],
             dataLabels: {
-                enabled: false
+                enabled: true,
+                formatter: function (val) {
+                    return "Rp" + new Intl.NumberFormat('id-ID').format(val);
+                }
             },
             stroke: {
                 curve: 'smooth',
@@ -322,14 +325,18 @@
                     bar: {
                         horizontal: true,
                         borderRadius: 4,
+                        distributed: true,
                         dataLabels: { position: 'top' },
                     }
                 },
                 colors: [
                     function({ value, seriesIndex, dataPointIndex, w }) {
-                        // Highlight Mojokerto (usually index 1, but check name)
                         const regionName = w.globals.labels[dataPointIndex];
-                        return regionName === 'Kabupaten Mojokerto' ? '#3b82f6' : '#9ca3af';
+                        if (regionName === 'Kabupaten Mojokerto') return '#3b82f6'; // Biru
+                        if (regionName === 'Kabupaten Sidoarjo') return '#ef4444'; // Merah
+                        if (regionName === 'Kabupaten Jombang') return '#10b981'; // Hijau
+                        if (regionName === 'Kota Mojokerto') return '#f59e0b'; // Oranye
+                        return '#8b5cf6'; // Warna default
                     }
                 ],
                 dataLabels: {
@@ -374,9 +381,15 @@
                     fontFamily: 'Inter, sans-serif',
                     toolbar: { show: false }
                 },
-                colors: ['#3b82f6', '#9ca3af', '#d1d5db', '#6b7280'],
+                colors: ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6'],
+                dataLabels: {
+                    enabled: true,
+                    formatter: function(val) {
+                        return val !== null ? new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val) : '';
+                    }
+                },
                 stroke: {
-                    width: [4, 2, 2, 2],
+                    width: 3,
                     curve: 'smooth'
                 },
                 xaxis: {
