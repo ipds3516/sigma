@@ -88,6 +88,21 @@ class IphIndexResource extends Resource
                     ])
                     ->nullable()
                     ->label('Status'),
+
+                Forms\Components\TextInput::make('ranking_nasional')
+                    ->numeric()
+                    ->nullable()
+                    ->label('Ranking Nasional'),
+                    
+                Forms\Components\TextInput::make('ranking_se_jawa')
+                    ->numeric()
+                    ->nullable()
+                    ->label('Ranking Se-Jawa'),
+                    
+                Forms\Components\TextInput::make('ranking_jawa_timur')
+                    ->numeric()
+                    ->nullable()
+                    ->label('Ranking Jawa Timur'),
                     
                 Forms\Components\Repeater::make('commodities')
                     ->relationship('commodities')
@@ -158,6 +173,21 @@ class IphIndexResource extends Resource
                         thousandsSeparator: '.',
                     )
                     ->sortable(),
+                    
+                Tables\Columns\TextColumn::make('ranking_nasional')
+                    ->label('R. Nasional')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                    
+                Tables\Columns\TextColumn::make('ranking_se_jawa')
+                    ->label('R. Jawa')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                    
+                Tables\Columns\TextColumn::make('ranking_jawa_timur')
+                    ->label('R. Jatim')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                     
                 Tables\Columns\TextColumn::make('status')
                     ->label('Status')

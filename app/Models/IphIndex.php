@@ -17,6 +17,9 @@ class IphIndex extends Model
         'bulan',
         'minggu',
         'perubahan_iph',
+        'ranking_nasional',
+        'ranking_se_jawa',
+        'ranking_jawa_timur',
         'status',
         'keterangan',
         'created_by',
@@ -27,6 +30,9 @@ class IphIndex extends Model
         'bulan' => 'integer',
         'minggu' => 'integer',
         'perubahan_iph' => 'decimal:4',
+        'ranking_nasional' => 'integer',
+        'ranking_se_jawa' => 'integer',
+        'ranking_jawa_timur' => 'integer',
     ];
 
     public function region(): BelongsTo

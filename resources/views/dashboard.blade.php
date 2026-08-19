@@ -176,6 +176,15 @@
                             <span class="text-gray-500">Belum ada data pembanding</span>
                         @endif
                     </div>
+                    
+                    <div class="mt-4 pt-4 border-t border-gray-100">
+                        <h5 class="text-sm font-semibold text-gray-700 mb-2">Ranking:</h5>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>Nasional <span class="font-bold text-gray-900">{{ isset($iphData['current']->ranking_nasional) ? '#' . $iphData['current']->ranking_nasional : 'Belum tersedia' }}</span></li>
+                            <li>Se-Jawa <span class="font-bold text-gray-900">{{ isset($iphData['current']->ranking_se_jawa) ? '#' . $iphData['current']->ranking_se_jawa : 'Belum tersedia' }}</span></li>
+                            <li>Jawa Timur <span class="font-bold text-gray-900">{{ isset($iphData['current']->ranking_jawa_timur) ? '#' . $iphData['current']->ranking_jawa_timur : 'Belum tersedia' }}</span></li>
+                        </ul>
+                    </div>
                 </div>
             </div>
 

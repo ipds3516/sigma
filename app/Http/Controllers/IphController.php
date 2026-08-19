@@ -60,8 +60,14 @@ class IphController extends Controller
             
             $analyticalMatrix[$key]['regions'][$record->region->kode_kab_kota] = $record->perubahan_iph;
             
-            if ($record->region->kode_kab_kota === '3516' && $record->commodities->isNotEmpty()) {
-                $analyticalMatrix[$key]['commodities'] = $record->commodities;
+            if ($record->region->kode_kab_kota === '3516') {
+                if ($record->commodities->isNotEmpty()) {
+                    $analyticalMatrix[$key]['commodities'] = $record->commodities;
+                }
+                
+                $analyticalMatrix[$key]['ranking_nasional'] = $record->ranking_nasional;
+                $analyticalMatrix[$key]['ranking_se_jawa'] = $record->ranking_se_jawa;
+                $analyticalMatrix[$key]['ranking_jawa_timur'] = $record->ranking_jawa_timur;
             }
         }
 

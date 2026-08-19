@@ -142,4 +142,29 @@ class IphTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Agustus 2026');
     }
+
+    public function test_iph_stores_and_retrieves_ranking_correctly()
+    {
+        $iph = IphIndex::where('region_id', $this->region3516->id)->first();
+        $iph->update([
+            'ranking_nasional' => 15,
+            'ranking_se_jawa' => 5,
+            'ranking_jawa_timur' => 2
+        ]);
+
+        $retrieved = IphIndex::find($iph->id);
+        $this->assertEquals(15, $retrieved->ranking_nasional);
+        $this->assertEquals(5, $retrieved->ranking_se_jawa);
+        $this->assertEquals(2, $retrieved->ranking_jawa_timur);
+
+        // Test display on dashboard
+        $response = $this->get('/');
+        $response->assertSee('#15');
+        $response->assertSee('#5');
+        $response->assertSee('#2');
+
+        // Test display on IPH page
+        $response = $this->get('/iph');
+        $response->assertSee('#15');
+    }
 }

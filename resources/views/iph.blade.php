@@ -26,11 +26,11 @@
                     ];
                 @endphp
                 <p class="text-sm text-gray-500 mb-4">Minggu ke-{{ $iphData['current']->minggu }} {{ $bulanNames[$iphData['current']->bulan] }} {{ $iphData['current']->tahun }}</p>
-                
+
                 <div class="flex items-baseline space-x-2 mb-2">
                     <span class="text-4xl font-black text-gray-900">{{ number_format($iphData['current']->perubahan_iph, 4, ',', '.') }}</span>
                 </div>
-                
+
                 <div class="flex items-center text-sm mt-3">
                     @if($iphData['change'] !== null)
                         @php
@@ -54,7 +54,16 @@
                         <span class="text-gray-500">Belum ada data pembanding</span>
                     @endif
                 </div>
-                
+
+                <div class="mt-4 pt-4 border-t border-gray-100">
+                    <h5 class="text-sm font-semibold text-gray-700 mb-2">Ranking:</h5>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li>Nasional <span class="font-bold text-gray-900">{{ isset($iphData['current']->ranking_nasional) ? '#' . $iphData['current']->ranking_nasional : 'Belum tersedia' }}</span></li>
+                        <li>Se-Jawa <span class="font-bold text-gray-900">{{ isset($iphData['current']->ranking_se_jawa) ? '#' . $iphData['current']->ranking_se_jawa : 'Belum tersedia' }}</span></li>
+                        <li>Jawa Timur <span class="font-bold text-gray-900">{{ isset($iphData['current']->ranking_jawa_timur) ? '#' . $iphData['current']->ranking_jawa_timur : 'Belum tersedia' }}</span></li>
+                    </ul>
+                </div>
+
                 @if($iphData['current']->keterangan)
                 <p class="text-xs text-gray-500 mt-4 pt-3 border-t border-gray-100">
                     {{ $iphData['current']->keterangan }}
@@ -80,7 +89,7 @@
 
     <!-- Analytical Table -->
     <h3 class="text-lg font-bold text-gray-800 mb-4">Rincian Perkembangan IPH Mingguan</h3>
-    
+
     <!-- Filter Form -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
         <form method="GET" action="{{ url('/iph') }}" class="flex flex-wrap gap-4 items-end">
@@ -152,17 +161,28 @@
                                     <span class="text-gray-300">-</span>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-sm text-gray-700">
-                                @if(isset($row['commodities']) && $row['commodities']->count() > 0)
-                                    @php
-                                        $commodityStrings = [];
-                                        foreach($row['commodities'] as $com) {
-                                            $commodityStrings[] = $com->nama_komoditas . ' (' . number_format($com->andil, 4, ',', '.') . ')';
-                                        }
-                                        echo implode(', ', $commodityStrings);
-                                    @endphp
-                                @else
-                                    <span class="text-gray-400 italic">Tidak ada rincian komoditas</span>
+                            <td class="px-4 py-3 text-sm text-gray-700 align-top">
+                                <div class="mb-2">
+                                    <div class="text-xs font-semibold text-gray-500 mb-1">Komoditas Penyumbang</div>
+                                    @if(isset($row['commodities']) && $row['commodities']->count() > 0)
+                                        <ul class="list-disc list-inside">
+                                        @foreach($row['commodities'] as $com)
+                                            <li>{{ $com->nama_komoditas }} ({{ number_format($com->andil, 4, ',', '.') }})</li>
+                                        @endforeach
+                                        </ul>
+                                    @else
+                                        <span class="text-gray-400 italic">Tidak ada rincian komoditas</span>
+                                    @endif
+                                </div>
+                                @if(isset($row['regions']['3516']))
+                                <div class="pt-2 border-t border-gray-100">
+                                    <div class="text-xs font-semibold text-gray-500 mb-1">Ranking IPH</div>
+                                    <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                                        <span>Nasional: <span class="font-bold text-gray-900">{{ isset($row['ranking_nasional']) ? '#' . $row['ranking_nasional'] : 'Belum tersedia' }}</span></span>
+                                        <span>Se-Jawa: <span class="font-bold text-gray-900">{{ isset($row['ranking_se_jawa']) ? '#' . $row['ranking_se_jawa'] : 'Belum tersedia' }}</span></span>
+                                        <span>Jawa Timur: <span class="font-bold text-gray-900">{{ isset($row['ranking_jawa_timur']) ? '#' . $row['ranking_jawa_timur'] : 'Belum tersedia' }}</span></span>
+                                    </div>
+                                </div>
                                 @endif
                             </td>
                         </tr>
@@ -187,15 +207,15 @@
     document.addEventListener('DOMContentLoaded', function() {
         const iphComparison = @json($iphComparison);
         const iphTrend = @json($iphTrend);
-        
+
         // --- Comparison Chart ---
         if (document.querySelector("#iphComparisonChart")) {
             const comparisonData = iphComparison.map(item => {
                 return item.has_data ? parseFloat(item.iph.perubahan_iph) : null;
             });
-            
+
             const comparisonCategories = iphComparison.map(item => item.region.nama);
-            
+
             const comparisonOptions = {
                 series: [{
                     name: 'IPH',
@@ -256,7 +276,7 @@
             const comparisonChart = new ApexCharts(document.querySelector("#iphComparisonChart"), comparisonOptions);
             comparisonChart.render();
         }
-        
+
         // --- Trend Chart ---
         if (document.querySelector("#iphTrendChart") && iphTrend.series && iphTrend.series.length > 0) {
             const trendOptions = {
