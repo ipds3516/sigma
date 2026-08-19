@@ -8,8 +8,11 @@ use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
-    public function index(PriceAnalysisService $priceAnalysisService, \App\Services\IphService $iphService)
-    {
+    public function index(
+        PriceAnalysisService $priceAnalysisService, 
+        \App\Services\IphService $iphService,
+        \App\Services\PriceInsightService $priceInsightService
+    ) {
         $latestDateStr = $priceAnalysisService->getLatestAvailableDate();
         
         $top3 = [];
@@ -27,6 +30,8 @@ class DashboardController extends Controller
         $iphData = $iphService->getPrimaryIphChange();
         $iphComparison = $iphService->getLatestComparison();
         $iphTrend = $iphService->getHistoricalTrend();
+        
+        $insights = $priceInsightService->generateInsights();
 
         return view('dashboard', compact(
             'top3',
@@ -34,7 +39,8 @@ class DashboardController extends Controller
             'summary',
             'iphData',
             'iphComparison',
-            'iphTrend'
+            'iphTrend',
+            'insights'
         ));
     }
 }

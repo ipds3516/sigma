@@ -118,6 +118,34 @@
     
 @endif
 
+    <!-- Insight Harga Section -->
+    @if(!empty($insights))
+        <div class="mt-8 pt-8 border-t border-gray-200">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Insight Harga</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                @foreach($insights as $insight)
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 flex flex-col relative overflow-hidden">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center bg-{{ $insight['severity'] === 'danger' ? 'red' : ($insight['severity'] === 'success' ? 'green' : ($insight['severity'] === 'warning' ? 'yellow' : 'blue')) }}-100 text-{{ $insight['severity'] === 'danger' ? 'red' : ($insight['severity'] === 'success' ? 'green' : ($insight['severity'] === 'warning' ? 'yellow' : 'blue')) }}-600">
+                                @if($insight['icon'] === 'up')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                                @elseif($insight['icon'] === 'down')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
+                                @elseif($insight['icon'] === 'volatile')
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                                @else
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                                @endif
+                            </div>
+                            <h4 class="text-base font-bold text-gray-900">{{ $insight['variant_name'] }}</h4>
+                        </div>
+                        <p class="text-sm text-gray-600 leading-relaxed">{{ $insight['description'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
 <!-- IPH Section -->
 <div class="mt-12 pt-8 border-t border-gray-200">
     <div class="flex items-center justify-between mb-6">
