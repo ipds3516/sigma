@@ -235,16 +235,13 @@
                         dataLabels: { position: 'top' },
                     }
                 },
-                colors: [
-                    function({ value, seriesIndex, dataPointIndex, w }) {
-                        const regionName = w.globals.labels[dataPointIndex];
-                        if (regionName === 'Kabupaten Mojokerto') return '#3b82f6'; // Biru
-                        if (regionName === 'Kabupaten Sidoarjo') return '#ef4444'; // Merah
-                        if (regionName === 'Kabupaten Jombang') return '#10b981'; // Hijau
-                        if (regionName === 'Kota Mojokerto') return '#f59e0b'; // Oranye
-                        return '#8b5cf6'; // Warna default
-                    }
-                ],
+                colors: comparisonCategories.map(regionName => {
+                    if (regionName === 'Kabupaten Mojokerto') return '#3b82f6'; // Biru
+                    if (regionName === 'Kabupaten Sidoarjo') return '#ef4444'; // Merah
+                    if (regionName === 'Kabupaten Jombang') return '#10b981'; // Hijau
+                    if (regionName === 'Kota Mojokerto') return '#f59e0b'; // Oranye
+                    return '#8b5cf6'; // Warna default
+                }),
                 dataLabels: {
                     enabled: true,
                     offsetX: 30,

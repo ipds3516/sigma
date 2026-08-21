@@ -63,7 +63,7 @@ class IphIndexResource extends Resource
                         5 => 'V',
                     ])
                     ->rule(
-                        fn (Forms\Get $get, ?IphIndex $record) => Rule::unique('iph_indices', 'minggu')
+                        fn ($get, ?IphIndex $record) => Rule::unique('iph_indices', 'minggu')
                             ->where('region_id', $get('region_id'))
                             ->where('tahun', $get('tahun'))
                             ->where('bulan', $get('bulan'))
@@ -205,9 +205,7 @@ class IphIndexResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->defaultSort('tahun', 'desc')
-            ->defaultSort('bulan', 'desc')
-            ->defaultSort('minggu', 'desc')
+            ->defaultSort('created_at', 'desc')
             ->filters([
                 Tables\Filters\SelectFilter::make('region_id')
                     ->relationship('region', 'nama')

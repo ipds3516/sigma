@@ -46,7 +46,7 @@ class DashboardStats extends BaseWidget
                 ->descriptionIcon('heroicon-m-rectangle-stack')
                 ->color('primary'),
                 
-            Stat::make('Data Harga Harian', number_format($totalPrices, 0, ',', '.'))
+            Stat::make('Total Record Harga', number_format($totalPrices, 0, ',', '.') . ' Baris')
                 ->description("Data terakhir: {$latestDateFormatted}")
                 ->descriptionIcon('heroicon-m-calendar')
                 ->color('success'),
