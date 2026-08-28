@@ -43,4 +43,34 @@ class DashboardController extends Controller
             'insights'
         ));
     }
+
+    public function priceChanges(PriceAnalysisService $priceAnalysisService)
+    {
+        $latestDateStr = $priceAnalysisService->getLatestAvailableDate();
+        
+        $siaga = [];
+        $waspada = [];
+        $aman = [];
+
+        if ($latestDateStr) {
+            $all = $priceAnalysisService->getAllDailyVolatility($latestDateStr);
+            
+            foreach ($all as $item) {
+                // Hanya ambil yang harganya berubah (tidak stagnan)
+                if ($item['delta_price'] == 0) {
+                    continue;
+                }
+
+                if ($item['warning_level'] === 'Siaga') {
+                    $siaga[] = $item;
+                } elseif ($item['warning_level'] === 'Waspada') {
+                    $waspada[] = $item;
+                } else {
+                    $aman[] = $item;
+                }
+            }
+        }
+
+        return view('perubahan-harga', compact('siaga', 'waspada', 'aman', 'latestDateStr'));
+    }
 }
