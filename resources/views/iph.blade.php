@@ -87,6 +87,52 @@
         </div>
     @endif
 
+    <!-- Top Komoditas Penyumbang Inflasi -->
+    @if(isset($iphComparison) && count($iphComparison) > 0)
+    <h3 class="text-lg font-bold text-gray-800 mb-4">Perbandingan Komoditas Penyumbang Inflasi (Minggu Ini)</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        @foreach($iphComparison as $comp)
+            <div class="bg-white rounded-xl shadow-sm border {{ $comp['is_primary'] ? 'border-blue-400 ring-1 ring-blue-400' : 'border-gray-200' }} p-5 relative">
+                @if($comp['is_primary'])
+                    <div class="absolute top-0 right-0 bg-blue-500 text-white text-[10px] font-bold px-2 py-1 rounded-bl-lg rounded-tr-lg">UTAMA</div>
+                @endif
+                <h4 class="font-bold text-gray-900 mb-1">{{ $comp['region']->nama }}</h4>
+                <div class="flex items-center space-x-2 text-sm mb-4">
+                    <span class="text-gray-500">Nilai IPH:</span>
+                    @if($comp['has_data'])
+                        <span class="font-bold {{ $comp['iph']->perubahan_iph > 0 ? 'text-red-600' : 'text-green-600' }}">
+                            {{ number_format($comp['iph']->perubahan_iph, 4, ',', '.') }}
+                        </span>
+                    @else
+                        <span class="italic text-gray-400">Data Kosong</span>
+                    @endif
+                </div>
+
+                <div class="space-y-3">
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Top 3 Komoditas</p>
+                    @if($comp['has_data'] && $comp['iph']->commodities->count() > 0)
+                        @foreach($comp['iph']->commodities as $index => $commodity)
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-5 h-5 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-500 mr-2 border border-gray-200">
+                                    {{ $index + 1 }}
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900 leading-none">{{ $commodity->nama_komoditas }}</p>
+                                    <p class="text-xs text-gray-500 mt-1">Andil: <span class="font-medium text-gray-700">{{ number_format($commodity->andil, 4, ',', '.') }}</span></p>
+                                </div>
+                            </div>
+                        @endforeach
+                    @else
+                        <div class="py-3 px-3 bg-gray-50 rounded-lg text-center border border-dashed border-gray-200">
+                            <span class="text-xs text-gray-500 italic">Rincian komoditas tidak tersedia</span>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        @endforeach
+    </div>
+    @endif
+
     <!-- Analytical Table -->
     <h3 class="text-lg font-bold text-gray-800 mb-4">Rincian Perkembangan IPH Mingguan</h3>
 

@@ -10,6 +10,28 @@
     </div>
 @else
 
+    <!-- Bulog Banner -->
+    <a href="/laporan-bulog" class="block bg-gradient-to-r from-blue-700 to-blue-500 rounded-xl shadow-md p-6 mb-8 text-white hover:shadow-lg transition-shadow cursor-pointer relative overflow-hidden group">
+        <div class="absolute -right-10 -top-10 w-40 h-40 bg-white opacity-10 rounded-full group-hover:scale-110 transition-transform duration-500"></div>
+        <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-white opacity-10 rounded-full group-hover:scale-110 transition-transform duration-500 delay-75"></div>
+        
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center space-x-2 bg-blue-800 bg-opacity-50 px-3 py-1 rounded-full text-xs font-semibold tracking-wider mb-3">
+                    <span class="w-2 h-2 rounded-full bg-blue-300 animate-pulse"></span>
+                    <span>KHUSUS BULOG</span>
+                </div>
+                <h3 class="text-2xl font-bold mb-1">Laporan Stabilitas Harga Beras & Minyakita</h3>
+                <p class="text-blue-100 text-sm max-w-2xl">Pantau pergerakan harga 30 hari terakhir untuk Beras Premium, Medium, SPHP, dan Minyakita dengan indikator Harga Eceran Tertinggi (HET).</p>
+            </div>
+            <div class="shrink-0">
+                <span class="inline-flex items-center justify-center px-4 py-2 bg-white text-blue-700 font-semibold rounded-lg text-sm shadow-sm group-hover:bg-blue-50 transition-colors">
+                    Lihat Laporan Khusus <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </span>
+            </div>
+        </div>
+    </a>
+
     <!-- Early Warning Summary -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <a href="{{ route('perubahan-harga') }}#aman" class="relative bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex items-center justify-between border-l-4 border-l-green-500 hover:bg-green-50/50 transition-colors cursor-pointer block group">

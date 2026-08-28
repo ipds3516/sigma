@@ -108,7 +108,9 @@ class IphService
             $latestIph = null;
             
             if ($primaryLatest) {
-                $latestIph = IphIndex::where('region_id', $region->id)
+                $latestIph = IphIndex::with(['commodities' => function($q) {
+                    $q->orderBy('urutan', 'asc');
+                }])->where('region_id', $region->id)
                     ->where('tahun', $primaryLatest->tahun)
                     ->where('bulan', $primaryLatest->bulan)
                     ->where('minggu', $primaryLatest->minggu)
