@@ -55,7 +55,13 @@ class SyncSp2kpVariants extends Command
                 continue;
             }
 
-            $nama = $variantData['nama'] ?? '';
+            $nama = trim(strip_tags($variantData['nama'] ?? ''));
+            
+            if (empty($nama)) {
+                Log::warning('Skipping variant with empty or invalid name', ['data' => $variantData]);
+                continue;
+            }
+
             $kode = $variantData['kode'] ?? null;
             $komoditas = $variantData['komoditas']['nama'] ?? null;
             $satuan = $variantData['satuan']['display'] ?? null;
@@ -66,13 +72,11 @@ class SyncSp2kpVariants extends Command
             $existingVariant = Variant::where('sp2kp_variant_id', $sp2kpId)->first();
 
             if ($existingVariant) {
-                // Determine if an update is needed to avoid unnecessary writes
+                // Determine if an update is needed to avoid unnecessary writes (excluding is_active and is_public so user's manual changes are preserved)
                 $needsUpdate = $existingVariant->nama !== $nama ||
                     $existingVariant->kode !== $kode ||
                     $existingVariant->komoditas !== $komoditas ||
-                    $existingVariant->satuan !== $satuan ||
-                    $existingVariant->is_public !== $isPublic ||
-                    $existingVariant->is_active !== $isActive;
+                    $existingVariant->satuan !== $satuan;
 
                 if ($needsUpdate) {
                     $existingVariant->update([
@@ -80,8 +84,6 @@ class SyncSp2kpVariants extends Command
                         'kode' => $kode,
                         'komoditas' => $komoditas,
                         'satuan' => $satuan,
-                        'is_public' => $isPublic,
-                        'is_active' => $isActive,
                     ]);
                     $updatedCount++;
                 }
