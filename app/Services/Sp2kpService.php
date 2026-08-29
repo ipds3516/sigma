@@ -51,7 +51,7 @@ class Sp2kpService
      * @return array
      * @throws Exception
      */
-    public function fetchDailyPrices(string $variantId, string $startDate, string $endDate): array
+    public function fetchDailyPrices(string $variantId, string $startDate, string $endDate, string $regionCode = '3516'): array
     {
         $url = 'https://api-sp2kp.kemendag.go.id/report/api/average-price/export-variant-daily-json';
 
@@ -67,7 +67,7 @@ class Sp2kpService
                     'level' => '3',
                     'variant_id' => $variantId,
                     'kode_provinsi' => '35',
-                    'kode_kab_kota' => '3516',
+                    'kode_kab_kota' => $regionCode,
                     'skip_sat_sun' => 'true',
                     'tipe_komoditas' => '1',
                 ]);

@@ -7,12 +7,9 @@
 
 <div class="mb-8">
     <div class="flex items-center space-x-3 mb-2">
-        <a href="/" class="text-gray-500 hover:text-blue-600 transition-colors">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-        </a>
         <h2 class="text-2xl font-bold text-gray-900">Perubahan Harga Komoditas</h2>
     </div>
-    <p class="text-gray-500 ml-9">
+    <p class="text-gray-500">
         Menampilkan komoditas yang mengalami pergerakan harga
         @if($latestDateStr)
             pada tanggal <strong>{{ \Carbon\Carbon::parse($latestDateStr)->format('d M Y') }}</strong>

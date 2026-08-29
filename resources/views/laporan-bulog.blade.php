@@ -8,18 +8,11 @@
 <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
     <div>
         <div class="flex items-center space-x-3 mb-2">
-            <a href="/" class="text-gray-500 hover:text-blue-600 transition-colors">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-            </a>
-            <h2 class="text-2xl font-bold text-gray-900">Laporan Pemantauan Bulog</h2>
+            <h2 class="text-2xl font-bold text-gray-900">Laporan Pemantauan Bulog Kab. Mojokerto</h2>
         </div>
-        <p class="text-gray-500 ml-9">
+        <p class="text-gray-500">
             Pemantauan stabilitas harga Beras dan Minyakita terhadap Harga Eceran Tertinggi (HET) selama 30 hari terakhir.
         </p>
-    </div>
-    <div class="text-right">
-        <p class="text-sm font-medium text-gray-500 mb-1">Terakhir Diperbarui</p>
-        <p class="text-lg font-bold text-gray-900">{{ \Carbon\Carbon::parse($latestDate)->format('d F Y') }}</p>
     </div>
 </div>
 
@@ -35,12 +28,12 @@
                     </div>
                 </div>
             @endif
-            
+
             <h4 class="text-gray-500 text-sm font-medium mb-1">{{ $item['name'] }}</h4>
             <div class="flex items-baseline space-x-2 mb-3">
                 <span class="text-2xl font-bold {{ $item['is_above_het'] ? 'text-red-600' : 'text-gray-900' }}">Rp{{ number_format($item['current_price'], 0, ',', '.') }}</span>
             </div>
-            
+
             <div class="flex items-center justify-between text-sm pt-3 border-t border-gray-100">
                 <div class="flex flex-col">
                     <span class="text-xs text-gray-400">Batas HET</span>
@@ -48,24 +41,81 @@
                         {{ $item['het'] > 0 ? 'Rp' . number_format($item['het'], 0, ',', '.') : 'Belum Ditetapkan' }}
                     </span>
                 </div>
-                
+
                 @if($item['delta'] != 0)
-                    <div class="flex items-center font-medium {{ $item['delta'] > 0 ? 'text-red-600' : 'text-green-600' }} bg-{{ $item['delta'] > 0 ? 'red' : 'green' }}-50 px-2 py-1 rounded-md">
-                        @if($item['delta'] > 0)
-                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                        @else
-                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
-                        @endif
-                        Rp{{ number_format(abs($item['delta']), 0, ',', '.') }}
+                    <div class="flex flex-col items-end">
+                        <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider mb-0.5">{{ $item['delta'] > 0 ? 'Naik dari kemarin' : 'Turun dari kemarin' }}</span>
+                        <div class="flex items-center font-medium {{ $item['delta'] > 0 ? 'text-red-600' : 'text-green-600' }} bg-{{ $item['delta'] > 0 ? 'red' : 'green' }}-50 px-2 py-1 rounded-md">
+                            @if($item['delta'] > 0)
+                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                            @else
+                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
+                            @endif
+                            Rp{{ number_format(abs($item['delta']), 0, ',', '.') }}
+                        </div>
                     </div>
                 @else
-                    <div class="flex items-center font-medium text-gray-500 bg-gray-50 px-2 py-1 rounded-md">
-                        Stabil
+                    <div class="flex flex-col items-end">
+                        <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider mb-0.5">Tren Harga</span>
+                        <div class="flex items-center font-medium text-gray-500 bg-gray-50 px-2 py-1 rounded-md">
+                            Stabil
+                        </div>
                     </div>
                 @endif
             </div>
         </div>
     @endforeach
+</div>
+
+<!-- Cross Region Comparison Table -->
+<h3 class="text-lg font-bold text-gray-800 mt-10 mb-4">Komparasi Harga Komoditas Bulog Antar Wilayah Sekitar (Hari Ini)</h3>
+<div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-10">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left text-gray-500 border-collapse">
+            <thead class="text-xs text-gray-700 bg-gray-100 uppercase">
+                <tr>
+                    <th class="px-4 py-3 border-b border-gray-200">Komoditas</th>
+                    <th class="px-4 py-3 border-b border-gray-200 text-center">Batas HET</th>
+                    @foreach($targetRegions as $reg)
+                        <th class="px-4 py-3 border-b border-gray-200 text-center {{ $reg->kode_kab_kota == '3516' ? 'bg-blue-50' : '' }}">
+                            {{ str_replace(['Kabupaten ', 'Kota '], ['Kab. ', 'Kota '], $reg->nama) }}
+                            @if($reg->kode_kab_kota == '3516')
+                                <br><span class="text-[10px] text-blue-600">(Wilayah Utama)</span>
+                            @endif
+                        </th>
+                    @endforeach
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($comparisonMatrix as $key => $item)
+                    <tr class="bg-white border-b hover:bg-gray-50">
+                        <td class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">
+                            {{ $item['nama'] }}
+                        </td>
+                        <td class="px-4 py-3 text-center text-gray-600 font-semibold border-r border-gray-100">
+                            {{ $item['het'] > 0 ? 'Rp' . number_format($item['het'], 0, ',', '.') : '-' }}
+                        </td>
+                        @foreach($targetRegions as $reg)
+                            @php
+                                $regionData = $item['regions'][$reg->kode_kab_kota] ?? null;
+                                $harga = $regionData['harga'] ?? null;
+                                $isAboveHet = $regionData['is_above_het'] ?? false;
+                            @endphp
+                            <td class="px-4 py-3 text-center {{ $reg->kode_kab_kota == '3516' ? 'bg-blue-50/30' : '' }}">
+                                @if($harga !== null)
+                                    <span class="font-bold {{ $isAboveHet ? 'text-red-600' : 'text-gray-900' }}">
+                                        Rp{{ number_format($harga, 0, ',', '.') }}
+                                    </span>
+                                @else
+                                    <span class="text-gray-400 italic">Belum rilis</span>
+                                @endif
+                            </td>
+                        @endforeach
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <!-- CHART BERAS -->
@@ -94,6 +144,8 @@
     </div>
 </div>
 
+
+
 @endsection
 
 @push('scripts')
@@ -101,7 +153,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         const datesRaw = @json($dates);
         const chartData = @json($chartData);
-        
+
         // Format dates for X-Axis (e.g. "12 Aug")
         const categories = datesRaw.map(date => {
             const d = new Date(date);
@@ -116,7 +168,7 @@
             chartData.medium,
             chartData.sphp
         ];
-        
+
         const berasOptions = {
             series: berasSeries,
             chart: {
@@ -199,7 +251,7 @@
         // CHART 2: MINYAKITA
         // -----------------------------
         const minyakitaSeries = [chartData.minyakita];
-        
+
         const minyakitaOptions = {
             series: minyakitaSeries,
             chart: {

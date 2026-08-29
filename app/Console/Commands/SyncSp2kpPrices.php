@@ -74,7 +74,7 @@ class SyncSp2kpPrices extends Command
             'tanggal' => $targetDate,
             'status' => 'running',
             'started_at' => now(),
-            'total_variant' => $variants->count(),
+            'total_variant' => $variants->count(), // Estimate
             'total_data' => 0,
         ]);
 
@@ -84,77 +84,93 @@ class SyncSp2kpPrices extends Command
         $failedRequests = 0;
         $dataNotYetAvailable = false;
         
-        foreach ($variants as $variant) {
-            $existing = DailyPrice::where('variant_id', $variant->id)
-                ->where('region_id', $region->id)
-                ->where('tanggal', $targetDate)
-                ->first();
-                
-            if ($existing && $existing->harga !== null) {
-                // We have a non-null price for this variant today, skip it.
-                // If it's null, we might want to try to fetch it again if SP2KP updated it.
-                // However, the rule "Do not hammer the API" and "The 10:45 execution should detect that data is already present"
-                // implies we just check if the record exists. 
-                continue; 
-            }
+        // Define regions and variants to pull
+        // 1. Kab Mojokerto (3516): ALL variants
+        // 2. Sidoarjo (3515), Jombang (3517), Kota Mojokerto (3576): BULOG variants only (6, 7, 8, 47)
+        $regionsToPull = [
+            '3516' => $variants,
+            '3515' => $variants->whereIn('id', [6, 7, 8, 47]),
+            '3517' => $variants->whereIn('id', [6, 7, 8, 47]),
+            '3576' => $variants->whereIn('id', [6, 7, 8, 47]),
+        ];
+        
+        $allRegions = Region::all()->keyBy('kode_kab_kota');
 
-            try {
-                usleep(300000); // 300ms backoff
-                
-                $data = $sp2kpService->fetchDailyPrices(
-                    $variant->sp2kp_variant_id,
-                    $targetDate,
-                    $targetDate
-                );
-
-                $foundDataForToday = false;
-                
-                foreach ($data as $regionData) {
-                    $daftarHarga = $regionData['daftarHarga'] ?? [];
+        foreach ($regionsToPull as $kodeKabKota => $regionVariants) {
+            $currentRegion = $allRegions->get($kodeKabKota);
+            if (!$currentRegion) continue;
+            
+            $this->info("Pulling data for {$currentRegion->nama} ({$kodeKabKota})...");
+            
+            foreach ($regionVariants as $variant) {
+                $existing = DailyPrice::where('variant_id', $variant->id)
+                    ->where('region_id', $currentRegion->id)
+                    ->where('tanggal', $targetDate)
+                    ->first();
                     
-                    foreach ($daftarHarga as $priceData) {
-                        if (($priceData['date'] ?? null) === $targetDate) {
-                            $foundDataForToday = true;
-                            
-                            $rawHarga = $priceData['harga'] ?? null;
-                            $harga = null;
-                            
-                            if (is_numeric($rawHarga) && floatval($rawHarga) > 0) {
-                                $harga = floatval($rawHarga);
-                            } else {
-                                $missingPrices++;
-                            }
+                if ($existing && $existing->harga !== null) {
+                    continue; 
+                }
 
-                            if ($existing) {
-                                if ($existing->harga != $harga) {
-                                    $existing->update([
+                try {
+                    usleep(300000); // 300ms backoff
+                    
+                    $data = $sp2kpService->fetchDailyPrices(
+                        $variant->sp2kp_variant_id,
+                        $targetDate,
+                        $targetDate,
+                        $kodeKabKota
+                    );
+
+                    $foundDataForToday = false;
+                    
+                    foreach ($data as $regionData) {
+                        $daftarHarga = $regionData['daftarHarga'] ?? [];
+                        
+                        foreach ($daftarHarga as $priceData) {
+                            if (($priceData['date'] ?? null) === $targetDate) {
+                                $foundDataForToday = true;
+                                
+                                $rawHarga = $priceData['harga'] ?? null;
+                                $harga = null;
+                                
+                                if (is_numeric($rawHarga) && floatval($rawHarga) > 0) {
+                                    $harga = floatval($rawHarga);
+                                } else {
+                                    $missingPrices++;
+                                }
+
+                                if ($existing) {
+                                    if ($existing->harga != $harga) {
+                                        $existing->update([
+                                            'harga' => $harga,
+                                            'source' => 'SP2KP'
+                                        ]);
+                                        $recordsUpdated++;
+                                    }
+                                } else {
+                                    DailyPrice::create([
+                                        'variant_id' => $variant->id,
+                                        'region_id' => $currentRegion->id,
+                                        'tanggal' => $targetDate,
                                         'harga' => $harga,
                                         'source' => 'SP2KP'
                                     ]);
-                                    $recordsUpdated++;
+                                    $recordsCreated++;
                                 }
-                            } else {
-                                DailyPrice::create([
-                                    'variant_id' => $variant->id,
-                                    'region_id' => $region->id,
-                                    'tanggal' => $targetDate,
-                                    'harga' => $harga,
-                                    'source' => 'SP2KP'
-                                ]);
-                                $recordsCreated++;
                             }
                         }
                     }
-                }
-                
-                if (!$foundDataForToday) {
-                    $dataNotYetAvailable = true;
-                }
+                    
+                    if (!$foundDataForToday && $kodeKabKota === '3516') {
+                        $dataNotYetAvailable = true;
+                    }
 
-            } catch (Exception $e) {
-                $failedRequests++;
-                Log::error("Daily sync failed for {$variant->nama}: " . $e->getMessage());
-                sleep(2);
+                } catch (Exception $e) {
+                    $failedRequests++;
+                    Log::error("Daily sync failed for {$variant->nama} in {$kodeKabKota}: " . $e->getMessage());
+                    sleep(2);
+                }
             }
         }
 
