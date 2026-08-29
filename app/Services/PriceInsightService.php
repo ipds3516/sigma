@@ -32,11 +32,13 @@ class PriceInsightService
         // Sort ascending chronologically
         sort($dates);
         
+        $primaryRegionId = \App\Models\Region::where('kode_kab_kota', '3516')->first()->id ?? 2;
         $variants = Variant::where('is_active', true)->where('is_public', true)->get();
         $candidates = [];
 
         foreach ($variants as $variant) {
             $prices = DailyPrice::where('variant_id', $variant->id)
+                ->where('region_id', $primaryRegionId)
                 ->whereIn('tanggal', $dates)
                 ->whereNotNull('harga')
                 ->orderBy('tanggal', 'asc')
