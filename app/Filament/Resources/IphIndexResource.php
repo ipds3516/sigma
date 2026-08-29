@@ -117,6 +117,10 @@ class IphIndexResource extends Resource
                             ->numeric()
                             ->step('0.0001')
                             ->label('Andil'),
+                        Forms\Components\TextInput::make('harga')
+                            ->numeric()
+                            ->nullable()
+                            ->label('Harga Aktual (Rp)'),
                         Forms\Components\TextInput::make('urutan')
                             ->required()
                             ->numeric()

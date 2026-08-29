@@ -89,7 +89,11 @@
 
     <!-- Top Komoditas Penyumbang Inflasi -->
     @if(isset($iphComparison) && count($iphComparison) > 0)
-    <h3 class="text-lg font-bold text-gray-800 mb-4">Perbandingan Komoditas Penyumbang Inflasi (Minggu Ini)</h3>
+    @php
+        $latestObj = collect($iphComparison)->firstWhere('is_primary', true)['iph'] ?? null;
+        $titlePeriode = $latestObj ? "(Minggu Ke-{$latestObj->minggu}, {$bulanNames[$latestObj->bulan]} {$latestObj->tahun})" : "(Terbaru)";
+    @endphp
+    <h3 class="text-lg font-bold text-gray-800 mb-4">Perbandingan Komoditas Penyumbang Inflasi {{ $titlePeriode }}</h3>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
         @foreach($iphComparison as $comp)
             <div class="bg-white rounded-xl shadow-sm border {{ $comp['is_primary'] ? 'border-blue-400 ring-1 ring-blue-400' : 'border-gray-200' }} p-5 relative">
@@ -118,7 +122,13 @@
                                 </div>
                                 <div>
                                     <p class="text-sm font-medium text-gray-900 leading-none">{{ $commodity->nama_komoditas }}</p>
-                                    <p class="text-xs text-gray-500 mt-1">Andil: <span class="font-medium text-gray-700">{{ number_format($commodity->andil, 4, ',', '.') }}</span></p>
+                                    <p class="text-xs text-gray-500 mt-1">
+                                        Andil: <span class="font-medium text-gray-700">{{ number_format($commodity->andil, 4, ',', '.') }}</span>
+                                        @if($commodity->harga)
+                                            <span class="mx-1 text-gray-300">•</span>
+                                            <span class="font-bold text-gray-900">Rp{{ number_format($commodity->harga, 0, ',', '.') }}</span>
+                                        @endif
+                                    </p>
                                 </div>
                             </div>
                         @endforeach
@@ -213,7 +223,12 @@
                                     @if(isset($row['commodities']) && $row['commodities']->count() > 0)
                                         <ul class="list-disc list-inside">
                                         @foreach($row['commodities'] as $com)
-                                            <li>{{ $com->nama_komoditas }} ({{ number_format($com->andil, 4, ',', '.') }})</li>
+                                            <li>
+                                                {{ $com->nama_komoditas }} (Andil: {{ number_format($com->andil, 4, ',', '.') }})
+                                                @if($com->harga)
+                                                    <span class="text-gray-400 mx-1">|</span> Harga: <span class="font-medium text-gray-900">Rp{{ number_format($com->harga, 0, ',', '.') }}</span>
+                                                @endif
+                                            </li>
                                         @endforeach
                                         </ul>
                                     @else

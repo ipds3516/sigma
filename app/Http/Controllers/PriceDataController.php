@@ -20,12 +20,16 @@ class PriceDataController extends Controller
             
         $startDate = $request->input('start_date');
         $endDate = $request->input('end_date');
-        $variantId = $request->input('variant_id');
+        $variantIds = $request->input('variant_id'); // Now an array
+        if (!is_array($variantIds)) {
+            $variantIds = $variantIds ? [$variantIds] : [];
+        }
         
         $request->validate([
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
-            'variant_id' => 'nullable|exists:variants,id',
+            'variant_id' => 'nullable|array',
+            'variant_id.*' => 'exists:variants,id',
         ]);
         
         // Determine the dates to display
@@ -63,8 +67,8 @@ class PriceDataController extends Controller
                 ->where('region_id', $region->id)
                 ->whereBetween('tanggal', [$startDate, $endDate]);
                 
-            if ($variantId) {
-                $exportQuery->where('variant_id', $variantId);
+            if (!empty($variantIds)) {
+                $exportQuery->whereIn('variant_id', $variantIds);
             }
             
             $exportQuery->orderBy('tanggal', 'desc')->orderBy('variant_id', 'asc');
@@ -72,8 +76,8 @@ class PriceDataController extends Controller
         }
 
         // Apply variant filter
-        if ($variantId) {
-            $variantsQuery->where('id', $variantId);
+        if (!empty($variantIds)) {
+            $variantsQuery->whereIn('id', $variantIds);
         }
         
         // Paginate variants
@@ -139,7 +143,7 @@ class PriceDataController extends Controller
             }
         }
         
-        return view('data-harga', compact('variantsPaginated', 'allVariantsList', 'matrix', 'latestDates', 'startDate', 'endDate', 'variantId'));
+        return view('data-harga', compact('variantsPaginated', 'allVariantsList', 'matrix', 'latestDates', 'startDate', 'endDate', 'variantIds'));
     }
     
     protected function exportCsv($data)

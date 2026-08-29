@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,12 +13,14 @@ class IphCommodity extends Model
         'iph_index_id',
         'nama_komoditas',
         'andil',
+        'harga',
         'urutan',
         'variant_id',
     ];
 
     protected $casts = [
-        'andil' => 'decimal:4',
+        'andil'  => 'decimal:4',
+        'harga'  => 'decimal:2',
         'urutan' => 'integer',
     ];
 
