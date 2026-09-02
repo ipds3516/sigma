@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class BulogController extends Controller
 {
-    public function index()
+    public function index(\Illuminate\Http\Request $request)
     {
         $variantIds = [
             'premium' => 7,
@@ -20,11 +20,16 @@ class BulogController extends Controller
         ];
 
         $primaryRegionId = \App\Models\Region::where('kode_kab_kota', '3516')->first()->id ?? 2;
+        $targetDate = $request->query('date');
 
         // 1. Get Latest Date Available in DB
-        $latestDate = DailyPrice::whereIn('variant_id', array_values($variantIds))
-            ->where('region_id', $primaryRegionId)
-            ->max('tanggal');
+        $latestDate = $targetDate;
+        if (!$latestDate) {
+            $latestDate = DailyPrice::whereIn('variant_id', array_values($variantIds))
+                ->where('region_id', $primaryRegionId)
+                ->whereNotNull('harga')
+                ->max('tanggal');
+        }
             
         if (!$latestDate) {
             $latestDate = Carbon::now()->format('Y-m-d');
@@ -47,12 +52,14 @@ class BulogController extends Controller
         
         $latestPrices = DailyPrice::whereIn('variant_id', array_values($variantIds))
             ->where('region_id', $primaryRegionId)
+            ->whereNotNull('harga')
             ->where('tanggal', $latestDate)
             ->get()->keyBy('variant_id');
             
         // To find previous prices safely (might not be exactly yesterday if weekends are skipped)
         $previousPrices = DailyPrice::whereIn('variant_id', array_values($variantIds))
             ->where('region_id', $primaryRegionId)
+            ->whereNotNull('harga')
             ->where('tanggal', '<', $latestDate)
             ->where('tanggal', '>=', Carbon::parse($latestDate)->subDays(7)->format('Y-m-d'))
             ->orderBy('tanggal', 'desc')
@@ -103,6 +110,7 @@ class BulogController extends Controller
         // Fetch all prices in the 30-day window
         $historical = DailyPrice::whereIn('variant_id', array_values($variantIds))
             ->where('region_id', $primaryRegionId)
+            ->whereNotNull('harga')
             ->where('tanggal', '>=', $startDate)
             ->where('tanggal', '<=', $latestDate)
             ->orderBy('tanggal', 'asc')
@@ -147,6 +155,7 @@ class BulogController extends Controller
             
         $recentPrices = DailyPrice::whereIn('variant_id', array_values($variantIds))
             ->whereIn('region_id', $targetRegions->pluck('id'))
+            ->whereNotNull('harga')
             ->where('tanggal', '>=', Carbon::parse($latestDate)->subDays(7)->format('Y-m-d'))
             ->orderBy('tanggal', 'desc')
             ->get();

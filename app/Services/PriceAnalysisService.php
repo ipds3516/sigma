@@ -236,7 +236,7 @@ class PriceAnalysisService
     /**
      * Get seven available data dates (not seven calendar dates).
      */
-    public function getSevenDayTrend(): array
+    public function getSevenDayTrend(?string $endDate = null): array
     {
         if (!$this->regionId) {
             return [];
@@ -246,6 +246,9 @@ class PriceAnalysisService
             ->whereNotNull('harga')
             ->select('tanggal')
             ->distinct()
+            ->when($endDate, function($query) use ($endDate) {
+                return $query->where('tanggal', '<=', $endDate);
+            })
             ->orderBy('tanggal', 'desc')
             ->limit(7)
             ->pluck('tanggal')

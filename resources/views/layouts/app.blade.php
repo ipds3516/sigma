@@ -58,12 +58,12 @@
             </a>
             <a href="/tentang" class="flex items-center space-x-3 px-4 py-3 {{ request()->is('tentang*') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-600 hover:bg-gray-50' }} rounded-lg transition-colors">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span>Tentang</span>
+                <span>Tentang Sigma</span>
             </a>
         </nav>
 
         <div class="p-4 border-t border-gray-100 text-xs text-center text-gray-500">
-            &copy; {{ date('Y') }} Kab. Mojokerto
+            &copy; {{ date('Y') }} BPS Kab. Mojokerto
         </div>
     </aside>
 
@@ -85,10 +85,15 @@
             <div class="mt-4 lg:mt-0 flex flex-col items-start lg:items-end text-sm">
                 @if($latestDateStr)
                     <div class="flex items-center space-x-2 text-gray-700">
-                        <span class="inline-block w-2 h-2 rounded-full {{ $isDataNotYetAvailable ? 'bg-yellow-400' : 'bg-green-500' }}"></span>
-                        <span class="font-medium">Data terakhir: {{ \Carbon\Carbon::parse($latestDateStr)->locale('id')->translatedFormat('d F Y') }}</span>
+                        <span class="inline-block w-2 h-2 rounded-full {{ isset($isTimeTravelMode) && $isTimeTravelMode ? 'bg-purple-500' : ($isDataNotYetAvailable ? 'bg-yellow-400' : 'bg-green-500') }}"></span>
+                        <span class="font-medium">Data tanggal: {{ \Carbon\Carbon::parse($latestDateStr)->locale('id')->translatedFormat('d F Y') }}</span>
                     </div>
-                    @if($isDataNotYetAvailable)
+                    @if(isset($isTimeTravelMode) && $isTimeTravelMode)
+                        <span class="text-xs text-purple-600 mt-1 font-semibold flex items-center">
+                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Mode Riwayat (Time Travel) Aktif
+                        </span>
+                    @elseif($isDataNotYetAvailable)
                         <span class="text-xs text-yellow-600 mt-1">Data terbaru hari ini belum tersedia di SP2KP.</span>
                     @endif
                 @else

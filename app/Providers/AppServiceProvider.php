@@ -25,16 +25,27 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer('layouts.app', function ($view) {
             $service = app(PriceAnalysisService::class);
-            $latestDateStr = $service->getLatestAvailableDate();
+            $targetDate = request('date');
+            
+            // Validate targetDate is valid date format to prevent bad input
+            if ($targetDate && !strtotime($targetDate)) {
+                $targetDate = null;
+            }
+            
+            $realLatestDateStr = $service->getLatestAvailableDate();
+            $latestDateStr = $targetDate ?: $realLatestDateStr;
             
             $latestSync = SyncLog::whereIn('status', ['success', 'partial'])
                 ->orderBy('started_at', 'desc')
                 ->first();
                 
             $todayStr = now()->timezone('Asia/Jakarta')->format('Y-m-d');
-            $isDataNotYetAvailable = ($latestDateStr && $latestDateStr !== $todayStr);
+            $isTimeTravelMode = (bool) $targetDate;
             
-            $view->with(compact('latestDateStr', 'latestSync', 'isDataNotYetAvailable'));
+            // It's considered 'not available yet' only if we're not time traveling and the latest real data isn't today
+            $isDataNotYetAvailable = !$isTimeTravelMode && ($realLatestDateStr && $realLatestDateStr !== $todayStr);
+            
+            $view->with(compact('latestDateStr', 'latestSync', 'isDataNotYetAvailable', 'isTimeTravelMode', 'realLatestDateStr'));
         });
     }
 }

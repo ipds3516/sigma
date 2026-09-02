@@ -5,6 +5,24 @@
 
 @section('content')
 
+<!-- Date Filter Form -->
+<div class="mb-6 flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+    <div>
+        <h3 class="text-sm font-bold text-gray-800">Pratinjau Data Tanggal</h3>
+        <p class="text-xs text-gray-500">Pilih tanggal untuk melihat laporan bulog di hari tersebut.</p>
+    </div>
+    <form method="GET" action="{{ route('laporan-bulog') }}" class="flex items-center space-x-3">
+        <input type="date" name="date" id="date" value="{{ request('date', $latestDateStr ?? date('Y-m-d')) }}" 
+            class="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2 px-3">
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md text-sm transition-colors">
+            Tampilkan
+        </button>
+        @if(request()->has('date'))
+            <a href="{{ route('laporan-bulog') }}" class="text-xs text-gray-500 hover:text-blue-600 underline">Reset ke Hari Ini</a>
+        @endif
+    </form>
+</div>
+
 <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
     <div>
         <div class="flex items-center space-x-3 mb-2">

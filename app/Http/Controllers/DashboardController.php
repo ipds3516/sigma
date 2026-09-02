@@ -9,11 +9,13 @@ use Carbon\Carbon;
 class DashboardController extends Controller
 {
     public function index(
+        \Illuminate\Http\Request $request,
         PriceAnalysisService $priceAnalysisService, 
         \App\Services\IphService $iphService,
         \App\Services\PriceInsightService $priceInsightService
     ) {
-        $latestDateStr = $priceAnalysisService->getLatestAvailableDate();
+        $targetDate = $request->query('date');
+        $latestDateStr = $targetDate ?: $priceAnalysisService->getLatestAvailableDate();
         
         $top3 = [];
         $trend = [];
@@ -22,7 +24,7 @@ class DashboardController extends Controller
         if ($latestDateStr) {
             $top3 = $priceAnalysisService->getTopDailyVolatility($latestDateStr, 3);
             if (!empty($top3)) {
-                $trend = $priceAnalysisService->getSevenDayTrend();
+                $trend = $priceAnalysisService->getSevenDayTrend($latestDateStr);
             }
             $summary = $priceAnalysisService->getEarlyWarningSummary($latestDateStr);
         }
@@ -31,7 +33,7 @@ class DashboardController extends Controller
         $iphComparison = $iphService->getLatestComparison();
         $iphTrend = $iphService->getHistoricalTrend();
         
-        $insights = $priceInsightService->generateInsights();
+        $insights = $priceInsightService->generateInsights($latestDateStr);
 
         return view('dashboard', compact(
             'top3',
@@ -40,13 +42,15 @@ class DashboardController extends Controller
             'iphData',
             'iphComparison',
             'iphTrend',
-            'insights'
+            'insights',
+            'latestDateStr'
         ));
     }
 
-    public function priceChanges(PriceAnalysisService $priceAnalysisService)
+    public function priceChanges(\Illuminate\Http\Request $request, PriceAnalysisService $priceAnalysisService)
     {
-        $latestDateStr = $priceAnalysisService->getLatestAvailableDate();
+        $targetDate = $request->query('date');
+        $latestDateStr = $targetDate ?: $priceAnalysisService->getLatestAvailableDate();
         
         $siaga = [];
         $waspada = [];

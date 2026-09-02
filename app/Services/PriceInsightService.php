@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Config;
 
 class PriceInsightService
 {
-    public function generateInsights(): array
+    public function generateInsights(?string $endDate = null): array
     {
         // Settings
         $stableThreshold = Config::get('sigma.insights.stable_daily_change_percent', 1.0);
@@ -20,6 +20,9 @@ class PriceInsightService
         $dates = DailyPrice::whereNotNull('harga')
             ->select('tanggal')
             ->distinct()
+            ->when($endDate, function($query) use ($endDate) {
+                return $query->where('tanggal', '<=', $endDate);
+            })
             ->orderBy('tanggal', 'desc')
             ->limit(7)
             ->pluck('tanggal')

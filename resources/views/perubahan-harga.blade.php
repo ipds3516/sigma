@@ -5,6 +5,24 @@
 
 @section('content')
 
+<!-- Date Filter Form -->
+<div class="mb-6 flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+    <div>
+        <h3 class="text-sm font-bold text-gray-800">Pratinjau Data Tanggal</h3>
+        <p class="text-xs text-gray-500">Pilih tanggal untuk melihat daftar perubahan harga.</p>
+    </div>
+    <form method="GET" action="{{ route('perubahan-harga') }}" class="flex items-center space-x-3">
+        <input type="date" name="date" id="date" value="{{ request('date', $latestDateStr ?? date('Y-m-d')) }}" 
+            class="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2 px-3">
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md text-sm transition-colors">
+            Tampilkan
+        </button>
+        @if(request()->has('date'))
+            <a href="{{ route('perubahan-harga') }}" class="text-xs text-gray-500 hover:text-blue-600 underline">Reset ke Hari Ini</a>
+        @endif
+    </form>
+</div>
+
 <div class="mb-8">
     <div class="flex items-center space-x-3 mb-2">
         <h2 class="text-2xl font-bold text-gray-900">Perubahan Harga Komoditas</h2>
@@ -17,6 +35,37 @@
             hari ini
         @endif
     </p>
+</div>
+
+<!-- Panduan / Legend Box -->
+<div class="bg-blue-50 border border-blue-100 rounded-xl p-5 mb-8">
+    <h4 class="text-sm font-bold text-blue-900 mb-3 flex items-center">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        Panduan Klasifikasi Gejolak Harga (Ambang Batas)
+    </h4>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div class="flex items-start">
+            <span class="w-3 h-3 rounded-full bg-red-500 mt-1 mr-2 shrink-0"></span>
+            <div>
+                <p class="font-semibold text-gray-900">Siaga (Merah)</p>
+                <p class="text-gray-600">Terjadi perubahan <strong>&ge; 3,0%</strong> (Naik/Turun). Menandakan gejolak harga yang sangat tajam.</p>
+            </div>
+        </div>
+        <div class="flex items-start">
+            <span class="w-3 h-3 rounded-full bg-yellow-500 mt-1 mr-2 shrink-0"></span>
+            <div>
+                <p class="font-semibold text-gray-900">Waspada (Kuning)</p>
+                <p class="text-gray-600">Terjadi perubahan <strong>1,0% &ndash; 2,9%</strong>. Menandakan pergerakan yang cukup mencolok.</p>
+            </div>
+        </div>
+        <div class="flex items-start">
+            <span class="w-3 h-3 rounded-full bg-green-500 mt-1 mr-2 shrink-0"></span>
+            <div>
+                <p class="font-semibold text-gray-900">Aman (Hijau)</p>
+                <p class="text-gray-600">Terjadi perubahan <strong>&lt; 1,0%</strong>. Fluktuasi sangat ringan dan masih dalam batas wajar pasar.</p>
+            </div>
+        </div>
+    </div>
 </div>
 
 @if(!$latestDateStr)
