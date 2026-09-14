@@ -12,12 +12,22 @@ class BulogController extends Controller
 {
     public function index(\Illuminate\Http\Request $request)
     {
-        $variantIds = [
-            'premium' => 7,
-            'medium'  => 6,
-            'sphp'    => 8,
-            'minyakita' => 47
-        ];
+        $bulogConfigs = \App\Models\BulogCommodity::with('variant')->get()->keyBy('variant_id');
+        
+        $variantIds = [];
+        foreach ($bulogConfigs as $config) {
+            $variantIds[$config->key_name] = $config->variant_id;
+        }
+
+        // Fallback in case settings are deleted/empty (optional but safe)
+        if (empty($variantIds)) {
+            $variantIds = [
+                'premium' => 7,
+                'medium'  => 6,
+                'sphp'    => 8,
+                'minyakita' => 47
+            ];
+        }
 
         $primaryRegionId = \App\Models\Region::where('kode_kab_kota', '3516')->first()->id ?? 2;
         $targetDate = $request->query('date');
@@ -90,12 +100,12 @@ class BulogController extends Controller
             }
             
             $het = 0;
-            if ($id == 8 || $id == 6) $het = 12500; // SPHP & Medium
-            if ($id == 7) $het = 14900; // Premium
-            if ($id == 47) $het = 15700; // Minyakita
+            if (isset($bulogConfigs[$id])) {
+                $het = (float) $bulogConfigs[$id]->het;
+            }
 
             $summary[$key] = [
-                'name' => $variant->nama,
+                'name' => isset($bulogConfigs[$id]) ? $bulogConfigs[$id]->alias_name : $variant->nama,
                 'current_price' => $currentPrice,
                 'previous_price' => $previousPrice,
                 'delta' => $delta,
@@ -166,9 +176,9 @@ class BulogController extends Controller
             if (!$variant) continue;
             
             $het = 0;
-            if ($id == 8 || $id == 6) $het = 12500;
-            if ($id == 7) $het = 14900;
-            if ($id == 47) $het = 15700;
+            if (isset($bulogConfigs[$id])) {
+                $het = (float) $bulogConfigs[$id]->het;
+            }
             
             $comparisonMatrix[$key] = [
                 'nama' => $variant->nama,

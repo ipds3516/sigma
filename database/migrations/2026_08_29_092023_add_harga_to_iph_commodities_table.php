@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('iph_commodities', function (Blueprint $table) {
-            $table->decimal('harga', 15, 2)->nullable()->after('andil');
-        });
+        if (!Schema::hasColumn('iph_commodities', 'harga')) {
+            Schema::table('iph_commodities', function (Blueprint $table) {
+                $table->decimal('harga', 15, 2)->nullable()->after('andil');
+            });
+        }
     }
 
     /**
