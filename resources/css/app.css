@@ -1,3 +1,6 @@
+/* Base IDDS component stylesheet MUST load first before Tailwind & SIGMA theme overrides */
+@import '@idds/react/index.css';
+
 @import 'tailwindcss';
 
 /* INA Digital Design System (IDDS) color & brand tokens */

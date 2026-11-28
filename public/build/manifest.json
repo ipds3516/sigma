@@ -1542,7 +1542,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-DylKZeA1.css",
+    "file": "assets/app-D6mPreJG.css",
     "name": "app",
     "names": [
       "app.css"
@@ -1551,7 +1551,7 @@
     "isEntry": true
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-CW0f6FON.js",
+    "file": "assets/app-B1gZ6vLZ.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -1815,8 +1815,7 @@
       "node_modules/@idds/react/dist/ZW-DhEfenU8.js"
     ],
     "css": [
-      "assets/app-Nwsy28ll.css",
-      "assets/app-DylKZeA1.css"
+      "assets/app-D6mPreJG.css"
     ]
   }
 }

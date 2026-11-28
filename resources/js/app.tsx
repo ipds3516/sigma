@@ -1,4 +1,3 @@
-import '@idds/react/index.css';
 import '../css/app.css';
 
 import type { ReactNode } from 'react';

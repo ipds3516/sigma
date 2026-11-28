@@ -199,7 +199,7 @@ export default function PerubahanHarga({
                                 <Divider light className="mb-5" />
 
                                 {group.items.length > 0 ? (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                                         {group.items.map((item, idx) => (
                                             <CommodityVolatilityCard
                                                 key={item.variant_id ?? idx}
