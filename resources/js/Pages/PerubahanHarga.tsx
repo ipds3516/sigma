@@ -196,7 +196,9 @@ export default function PerubahanHarga({
                                     </div>
                                 </div>
 
-                                <Divider light className="mb-5" />
+                                <div className="my-5">
+                                    <Divider light />
+                                </div>
 
                                 {group.items.length > 0 ? (
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
