@@ -157,7 +157,7 @@ class IphService
 
         $regions = Region::whereIn('kode_kab_kota', $targetKodes)
             // Ensure Mojokerto is first or visually emphasized in data order
-            ->orderByRaw("FIELD(kode_kab_kota, '3516', '3515', '3517', '3576')")
+            ->orderByRaw("CASE kode_kab_kota WHEN '3516' THEN 1 WHEN '3515' THEN 2 WHEN '3517' THEN 3 WHEN '3576' THEN 4 ELSE 5 END")
             ->get();
             
         $series = [];
