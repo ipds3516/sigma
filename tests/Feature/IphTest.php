@@ -140,12 +140,19 @@ class IphTest extends TestCase
     {
         $response = $this->get('/iph?start_periode=2026-08&end_periode=2026-08');
         $response->assertStatus(200);
-        $response->assertSee('Agustus 2026');
+        $response->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+            ->component('Iph')
+            ->where('startPeriode', '2026-08')
+            ->where('endPeriode', '2026-08')
+            ->has('analyticalMatrix', 2)
+        );
     }
 
     public function test_iph_stores_and_retrieves_ranking_correctly()
     {
-        $iph = IphIndex::where('region_id', $this->region3516->id)->first();
+        $iph = IphIndex::where('region_id', $this->region3516->id)
+            ->orderByDesc('minggu')
+            ->first();
         $iph->update([
             'ranking_nasional' => 15,
             'ranking_se_jawa' => 5,
@@ -159,12 +166,18 @@ class IphTest extends TestCase
 
         // Test display on dashboard
         $response = $this->get('/');
-        $response->assertSee('#15');
-        $response->assertSee('#5');
-        $response->assertSee('#2');
+        $response->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+            ->component('Dashboard')
+            ->where('iphData.current.ranking_nasional', 15)
+            ->where('iphData.current.ranking_se_jawa', 5)
+            ->where('iphData.current.ranking_jawa_timur', 2)
+        );
 
         // Test display on IPH page
         $response = $this->get('/iph');
-        $response->assertSee('#15');
+        $response->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
+            ->component('Iph')
+            ->where('iphData.current.ranking_nasional', 15)
+        );
     }
 }

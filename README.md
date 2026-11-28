@@ -1,58 +1,144 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIGMA — Sistem Informasi Gejolak Monitoring Harga
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**SIGMA** adalah aplikasi web pemantauan, analisis, dan peringatan dini (*Early Warning System*) fluktuasi harga bahan kebutuhan pokok masyarakat yang dikembangkan oleh **Badan Pusat Statistik (BPS) Kabupaten Mojokerto (3516)** untuk mendukung Tim Pengendalian Inflasi Daerah (TPID).
 
-## About Laravel
+Antarmuka publik SIGMA dibangun menggunakan **React + TypeScript + INA Digital Design System (`@idds/react`)** melalui **Inertia.js v2**, sedangkan panel administrasi menggunakan **Filament v5**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Halaman Publik (React + INA Digital Design System)
+- **Dashboard (`/`)**
+  - Pratinjau data berdasarkan tanggal (*Time Travel Mode*) dengan `DatePicker` IDDS.
+  - Ringkasan *Early Warning System* (**Aman** `< 1,0%`, **Waspada** `1,0% – 2,9%`, **Siaga** `≥ 3,0%`).
+  - Kartu **Top 3 Komoditas Paling Bergejolak** + grafik tren volatilitas 7 hari terakhir.
+  - **Insight Harga** otomatis & ringkasan **Indeks Perkembangan Harga (IPH)**.
+- **Perubahan Harga (`/perubahan-harga`)**
+  - Daftar lengkap komoditas yang mengalami perubahan harga harian, dapat difilter per status (*Semua / Siaga / Waspada / Aman*) menggunakan `TabHorizontal` IDDS.
+- **Laporan Khusus Bulog (`/laporan-bulog`)**
+  - Pemantauan stabilitas harga **Beras Premium, Beras Medium, Beras SPHP Bulog, dan Minyakita** terhadap **HET Zona 1 / Nasional** (Kepka Bapanas No. 299 Tahun 2025 & Permendag No. 18/2024 – 43/2025).
+  - Tabel komparasi harga antar 4 wilayah sekitar (*Kab. Mojokerto, Kab. Sidoarjo, Kab. Jombang, Kota Mojokerto*).
+  - Grafik tren 30 hari dengan garis batas HET dinamis sesuai konfigurasi database.
+- **Data Harga Harian (`/data-harga`)**
+  - Matriks harga harian lengkap (`Harga`, `Δ Rp`, `Δ %`) dengan kolom komoditas sticky.
+  - Filter rentang tanggal (`DatePicker`), multi-pilih komoditas searchable (`SelectDropdown`), pagination (`Pagination`), dan **Export CSV**.
+- **Indeks Perkembangan Harga / IPH (`/iph`)**
+  - Nilai IPH terbaru & ranking (*Nasional, Se-Jawa, Jawa Timur*), grafik perbandingan wilayah & tren historis, Top 3 komoditas penyumbang inflasi, serta tabel analitik mingguan dengan filter `MonthPicker` & `YearPicker`.
+- **Tentang SIGMA (`/tentang`)**
+  - Latar belakang, fungsi utama, dan panduan klasifikasi *Early Warning System*.
 
-## Learning Laravel
+### Pengalaman Pengguna & Responsivitas
+- **Full komponen `@idds/react`** dengan tema oranye SIGMA dan **Light / Dark Mode** (*Slate Charcoal*) via `<ThemeToggle />`.
+- **Navigasi Instan**: Inertia *Persistent Layout*, *Eager Page Resolution*, dan *Prefetch on Hover/Touch*.
+- **Responsif Multi-Layar**:
+  - **Mobile & Tablet**: *Fixed Bottom Navigation Bar* + nama komoditas tabel otomatis wrap agar kolom harga tetap terlihat.
+  - **Desktop**: *Sticky Collapsible Sidebar*.
+  - **Monitor Besar & Smart TV (Full HD / 2K / 4K)**: Layout *fluid full-width*, skala tipografi adaptif (`rem`), dan auto-resize grafik (`ResizeObserver`).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Panel Admin (`/admin`)
+- Dibangun dengan **Filament v5.12** untuk pengelolaan data komoditas, ikon, wilayah, harga harian SP2KP, konfigurasi komoditas & HET Bulog, serta data IPH mingguan.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Teknologi yang Digunakan
 
-## Agentic Development
+| Lapisan | Teknologi |
+| --- | --- |
+| **Backend** | PHP `^8.5`, Laravel `^13.44`, Inertia Laravel `^2.0` |
+| **Admin Panel** | Filament `^5.12` |
+| **Frontend** | React `^19`, TypeScript, Inertia React `^2.3`, Vite `^8` |
+| **UI & Styling** | INA Digital Design System (`@idds/react`), Tailwind CSS `^4`, Tabler Icons (`@tabler/icons-react`) |
+| **Visualisasi Data** | ApexCharts `^6.8` |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
 
-```bash
-composer require laravel/boost --dev
+## Prasyarat
 
-php artisan boost:install
+- **PHP** >= `8.5` (dengan ekstensi standar Laravel + PDO MySQL/SQLite)
+- **Composer** >= `2.x`
+- **Node.js** >= `18.x` & **npm**
+- **MySQL / MariaDB** (atau SQLite untuk pengujian)
+
+---
+
+## Instalasi & Menjalankan Secara Lokal
+
+1. **Clone repository & masuk ke direktori proyek**
+   ```bash
+   git clone <repository-url> sigma
+   cd sigma
+   ```
+
+2. **Install dependensi PHP & JavaScript**
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. **Konfigurasi environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan konfigurasi database (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) pada file `.env`.
+
+4. **Migrasi database & buat symlink storage** *(wajib agar ikon komoditas tampil)*
+   ```bash
+   php artisan migrate
+   php artisan storage:link
+   ```
+
+5. **Build aset frontend (Production)**
+   ```bash
+   npm run build
+   ```
+
+6. **Jalankan mode Development**
+   ```bash
+   composer dev
+   ```
+   Aplikasi publik dapat diakses di `http://127.0.0.1:8000` dan panel admin Filament di `http://127.0.0.1:8000/admin`.
+
+---
+
+## Pengujian & Pemeriksaan Tipe
+
+- **Cek TypeScript**:
+  ```bash
+  npx tsc --noEmit
+  ```
+- **Jalankan Feature Test (Publik & Filament Admin)**:
+  ```bash
+  php artisan test tests/Feature/DashboardControllerTest.php tests/Feature/PriceDataControllerTest.php tests/Feature/IphTest.php tests/Feature/FilamentAdminTest.php tests/Feature/AdminTableTest.php
+  ```
+
+---
+
+## Struktur Direktori Utama
+
+```text
+app/
+├── Filament/           # Resource, Page, & Widget Panel Admin Filament
+├── Http/
+│   ├── Controllers/    # DashboardController, PriceDataController, IphController, BulogController
+│   └── Middleware/     # HandleInertiaRequests (shared appMeta)
+├── Models/             # DailyPrice, Variant, Region, IphIndex, BulogCommodity, SyncLog
+└── Services/           # PriceAnalysisService, PriceInsightService, IphService
+resources/
+├── css/app.css         # Tailwind v4 + token IDDS + tema oranye & dark mode
+├── views/app.blade.php # Root template Inertia
+└── js/
+    ├── app.tsx         # Entry point React + Inertia Persistent Layout
+    ├── Layouts/        # AppLayout.tsx (Desktop sticky sidebar & Mobile bottom nav)
+    ├── Components/     # DateFilterBar, CommodityVolatilityCard, IphSummarySection, ApexChart, EmptyStateCard
+    ├── Pages/          # Dashboard, PerubahanHarga, LaporanBulog, DataHarga, Iph, Tentang
+    ├── types/          # Definisi TypeScript (sigma.ts)
+    └── utils/          # Formatter Rupiah, desimal, & tanggal Indonesia
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Lisensi & Pengembang
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Dikembangkan oleh **Badan Pusat Statistik (BPS) Kabupaten Mojokerto** untuk mendukung program pengendalian inflasi daerah.
