@@ -1,9 +1,331 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+/* INA Digital Design System (IDDS) color & brand tokens */
+@import '@idds/styles/tailwind/css/idds.css';
+@import '@idds/styles/tailwind/css/inagov.css';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+@source '../../resources/views/app.blade.php';
+@source '../../resources/js/**/*.tsx';
+@source '../../resources/js/**/*.ts';
+
+/* SIGMA Orange Brand Theme using official IDDS Orange palette */
+:root,
+[data-brand='sigma-orange'] {
+    --ina-primary-25: #fffcfa;
+    --ina-primary-50: #fff5eb;
+    --ina-primary-100: #ffead3;
+    --ina-primary-200: #ffd4a8;
+    --ina-primary-300: #ffc382;
+    --ina-primary-400: #ff8806;
+    --ina-primary-500: #ec7303;
+    --ina-primary-600: #c15100;
+    --ina-primary-700: #8f3a00;
+    --ina-primary-800: #562501;
+    --ina-primary-900: #2f1604;
+    --ina-primary-primary: #ec7303;
+
+    --ina-brand-hover: #c15100 !important;
+    --ina-neutral-hover: var(--ina-neutral-100) !important;
+}
+
+[data-theme='dark'][data-brand='sigma-orange'] {
+    /* Soft, comfortable Slate Charcoal dark mode (not pitch black) */
+    --ina-background-secondary: #1e2430;
+    --ina-background-primary: #262e3d;
+    --ina-background-tertiary: #323b4d;
+
+    --ina-content-primary: #f1f5f9;
+    --ina-content-secondary: #cbd5e1;
+    --ina-content-tertiary: #94a3b8;
+
+    --ina-stroke-primary: #3d475c;
+    --ina-stroke-secondary: #64748b;
+
+    /* Warm subtle orange surfaces for dark mode active/highlight states */
+    --ina-primary-50: #3a2618;
+    --ina-primary-100: #4d301c;
+    --ina-primary-500: #ff8806;
+    --ina-primary-600: #ffa033;
+    --ina-primary-primary: #ff8806;
+    --ina-brand-hover: #ec7303 !important;
+    --ina-neutral-hover: #323b4d !important;
+}
+
+/* Allow IDDS popovers (DatePicker, MonthPicker, YearPicker, SelectDropdown) inside CardPlain */
+.ina-card-plain.overflow-visible {
+    overflow: visible !important;
+}
+
+/* Remove solid background on DatePicker wrapper so labels sit cleanly on card surface */
+.ina-date-picker {
+    background-color: transparent !important;
+    width: 100%;
+}
+
+/* Make MonthPicker & YearPicker fill their grid column cleanly */
+.ina-month-picker,
+.ina-year-picker,
+.ina-month-picker__trigger,
+.ina-year-picker__trigger {
+    width: 100% !important;
+}
+
+/* Link Button: clean transparent background with crisp orange brand color in light & dark mode */
+.ina-button--link {
+    background-color: transparent !important;
+    color: var(--ina-primary-primary) !important;
+    font-weight: 600;
+}
+
+.ina-button--link:hover:not(:disabled) {
+    background-color: transparent !important;
+    color: var(--ina-brand-hover) !important;
+    text-decoration: underline;
+}
+
+/* TabHorizontal (button-brand): crisp inactive, hover, selected states & generous spacing */
+.ina-tab-horizontal__container {
+    gap: 0.75rem !important;
+    flex-wrap: wrap;
+}
+
+.ina-tab-horizontal__tab--variant-button-brand {
+    background-color: var(--ina-background-primary) !important;
+    color: var(--ina-content-secondary) !important;
+    border: 1px solid var(--ina-stroke-primary) !important;
+    border-radius: 0.5rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    transition: all 150ms ease;
+}
+
+.ina-tab-horizontal__tab--variant-button-brand:hover:not(.ina-tab-horizontal__tab--disabled):not(.ina-tab-horizontal__tab--selected) {
+    background-color: var(--ina-primary-50) !important;
+    color: var(--ina-primary-600) !important;
+    border-color: var(--ina-primary-300) !important;
+}
+
+.ina-tab-horizontal__tab--variant-button-brand.ina-tab-horizontal__tab--selected {
+    background-color: var(--ina-primary-500) !important;
+    color: #ffffff !important;
+    border-color: var(--ina-primary-500) !important;
+    font-weight: 600;
+}
+
+[data-theme='dark'] .ina-tab-horizontal__tab--variant-button-brand:hover:not(.ina-tab-horizontal__tab--disabled):not(.ina-tab-horizontal__tab--selected) {
+    background-color: #3a2618 !important;
+    color: #ffa033 !important;
+    border-color: #ec7303 !important;
+}
+
+[data-theme='dark'] .ina-tab-horizontal__tab--variant-button-brand.ina-tab-horizontal__tab--selected {
+    background-color: #ec7303 !important;
+    color: #ffffff !important;
+    border-color: #ec7303 !important;
+}
+
+/* Neutral soft badge (#1, #2, #3, Stabil, Ranking): readable in dark mode */
+[data-theme='dark'] .ina-badge--soft.ina-badge--neutral {
+    background-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+/* Sidebar navigation items: override ListItemButton's hardcoded hover:bg-gray-100 & match brand button colors */
+.sigma-nav-btn {
+    color: var(--ina-content-secondary) !important;
+    background-color: transparent !important;
+    transition: all 150ms ease;
+}
+
+.sigma-nav-btn:hover {
+    background-color: var(--ina-primary-50) !important;
+    color: var(--ina-primary-600) !important;
+}
+
+.sigma-nav-btn--active,
+.sigma-nav-btn--active:hover {
+    background-color: #ec7303 !important;
+    color: #ffffff !important;
+}
+
+.sigma-nav-btn--active svg {
+    color: #ffffff !important;
+}
+
+[data-theme='dark'] .sigma-nav-btn:hover {
+    background-color: #3a2618 !important;
+    color: #ffa033 !important;
+}
+
+[data-theme='dark'] .sigma-nav-btn--active,
+[data-theme='dark'] .sigma-nav-btn--active:hover {
+    background-color: #ec7303 !important;
+    color: #ffffff !important;
+}
+
+/* Alert dark mode surface & text contrast (info, success, caution, critical) */
+.ina-alert__message {
+    color: var(--ina-content-secondary);
+}
+
+[data-theme='dark'] .ina-alert--info {
+    background-color: #1b2c47 !important;
+    border-color: #3b82f6 !important;
+}
+[data-theme='dark'] .ina-alert--info .ina-alert__title,
+[data-theme='dark'] .ina-alert--info .ina-alert__icon {
+    color: #93c5fd !important;
+}
+
+[data-theme='dark'] .ina-alert--success {
+    background-color: #173324 !important;
+    border-color: #22c55e !important;
+}
+[data-theme='dark'] .ina-alert--success .ina-alert__title,
+[data-theme='dark'] .ina-alert--success .ina-alert__icon {
+    color: #86efac !important;
+}
+
+[data-theme='dark'] .ina-alert--caution {
+    background-color: #3a2e14 !important;
+    border-color: #eab308 !important;
+}
+[data-theme='dark'] .ina-alert--caution .ina-alert__title,
+[data-theme='dark'] .ina-alert--caution .ina-alert__icon {
+    color: #fde047 !important;
+}
+
+[data-theme='dark'] .ina-alert--critical {
+    background-color: #3d1c22 !important;
+    border-color: #ef4444 !important;
+}
+[data-theme='dark'] .ina-alert--critical .ina-alert__title,
+[data-theme='dark'] .ina-alert--critical .ina-alert__icon {
+    color: #fca5a5 !important;
+}
+
+[data-theme='dark'] .ina-alert__message {
+    color: #e2e8f0 !important;
+}
+
+/* Ensure bar chart dataLabels & ApexCharts tooltips adapt instantaneously to Light/Dark mode */
+.apexcharts-tooltip {
+    background-color: var(--ina-background-primary) !important;
+    color: var(--ina-content-primary) !important;
+    border-color: var(--ina-stroke-primary) !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15) !important;
+}
+
+.apexcharts-tooltip-title {
+    background-color: var(--ina-background-tertiary) !important;
+    color: var(--ina-content-primary) !important;
+    border-bottom-color: var(--ina-stroke-primary) !important;
+}
+
+.apexcharts-xaxistooltip {
+    background-color: var(--ina-background-primary) !important;
+    color: var(--ina-content-primary) !important;
+    border-color: var(--ina-stroke-primary) !important;
+}
+
+[data-theme='dark'] .apexcharts-datalabel {
+    fill: #f1f5f9 !important;
+}
+
+/* Subtle micro-animations & smooth Light/Dark transitions */
+@keyframes sigmaFadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.sigma-page-enter {
+    animation: sigmaFadeSlideUp 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sigma-stagger > * {
+    animation: sigmaFadeSlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.sigma-stagger > *:nth-child(1) { animation-delay: 20ms; }
+.sigma-stagger > *:nth-child(2) { animation-delay: 65ms; }
+.sigma-stagger > *:nth-child(3) { animation-delay: 110ms; }
+.sigma-stagger > *:nth-child(4) { animation-delay: 155ms; }
+.sigma-stagger > *:nth-child(5) { animation-delay: 200ms; }
+.sigma-stagger > *:nth-child(6) { animation-delay: 245ms; }
+
+.sigma-card-interactive {
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 180ms ease,
+        background-color 200ms ease,
+        border-color 200ms ease;
+}
+
+.sigma-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme='dark'] .sigma-card-interactive:hover {
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.45);
+}
+
+body,
+header,
+aside,
+.ina-card-plain {
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sigma-page-enter,
+    .sigma-stagger > * {
+        animation: none !important;
+    }
+    .sigma-card-interactive,
+    body,
+    header,
+    aside,
+    .ina-card-plain {
+        transition: none !important;
+    }
+    .sigma-card-interactive:hover {
+        transform: none !important;
+    }
+}
+
+@layer base {
+    html {
+        font-size: 16px;
+    }
+
+    /* Proportional scaling for Full HD monitors, 2K displays, and 4K Smart TVs */
+    @media (min-width: 1920px) {
+        html {
+            font-size: 17px;
+        }
+    }
+
+    @media (min-width: 2560px) {
+        html {
+            font-size: 19px;
+        }
+    }
+
+    @media (min-width: 3400px) {
+        html {
+            font-size: 22px;
+        }
+    }
+
+    html,
+    body {
+        background-color: var(--ina-background-secondary, #f8f8f7);
+        color: var(--ina-content-primary, #1f1f1f);
+        font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
 }
