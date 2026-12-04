@@ -1,11 +1,16 @@
+import { useState } from 'react';
 import { Head, usePage } from '@inertiajs/react';
-import { Alert, Badge, CardPlain, Divider } from '@idds/react';
+import { Alert, Badge, Button, CardPlain, Divider, Modal } from '@idds/react';
 import {
+    IconCertificate,
     IconChartBar,
     IconCircleCheck,
+    IconDownload,
+    IconExternalLink,
     IconFileAnalytics,
     IconTable,
     IconTrendingUp,
+    IconZoomIn,
 } from '@tabler/icons-react';
 import type { PageProps } from '@/types/sigma';
 
@@ -38,6 +43,16 @@ const FEATURES = [
 
 export default function Tentang() {
     const { appMeta } = usePage<PageProps>().props;
+    const [hakiModalOpen, setHakiModalOpen] = useState(false);
+
+    const handleDownloadHaki = () => {
+        const link = document.createElement('a');
+        link.href = '/dokumen/HAKI_SIGMA.pdf';
+        link.download = 'HAKI_SIGMA.pdf';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
 
     return (
         <>
@@ -82,6 +97,148 @@ export default function Tentang() {
                                     strategis demi menjaga stabilitas inflasi di Kabupaten
                                     Mojokerto.
                                 </p>
+                            </div>
+                        </section>
+
+                        <Divider light />
+
+                        {/* Sertifikat HAKI */}
+                        <section>
+                            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <div className="flex items-center gap-2.5">
+                                    <IconCertificate size={24} className="text-primary-600 shrink-0" />
+                                    <h2 className="text-xl font-bold text-content-primary">
+                                        Hak Kekayaan Intelektual (HAKI)
+                                    </h2>
+                                </div>
+                                <Badge variant="success" type="soft" size="md" rounded="full">
+                                    Terdaftar Resmi — Kemenkumham RI
+                                </Badge>
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                                {/* Detail Pencatatan Ciptaan */}
+                                <div className="lg:col-span-7 space-y-4">
+                                    <p className="text-sm sm:text-base text-content-secondary leading-relaxed">
+                                        Aplikasi{' '}
+                                        <strong className="text-content-primary">
+                                            SIGMA : Sistem Informasi Gejolak Harga
+                                        </strong>{' '}
+                                        telah memperoleh{' '}
+                                        <strong className="text-content-primary">
+                                            Surat Pencatatan Ciptaan
+                                        </strong>{' '}
+                                        dari Direktorat Jenderal Kekayaan Intelektual, Kementerian
+                                        Hukum Republik Indonesia.
+                                    </p>
+
+                                    <CardPlain className="bg-background-secondary border border-stroke-primary rounded-xl p-4 sm:p-5">
+                                        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                                            <div>
+                                                <dt className="text-xs text-content-tertiary">
+                                                    Nomor Pencatatan
+                                                </dt>
+                                                <dd className="font-bold text-content-primary mt-0.5">
+                                                    001614153
+                                                </dd>
+                                            </div>
+                                            <div>
+                                                <dt className="text-xs text-content-tertiary">
+                                                    Nomor &amp; Tanggal Permohonan
+                                                </dt>
+                                                <dd className="font-semibold text-content-primary mt-0.5">
+                                                    EC002026228480 (12 Nov 2026)
+                                                </dd>
+                                            </div>
+                                            <div>
+                                                <dt className="text-xs text-content-tertiary">
+                                                    Pencipta &amp; Pemegang Hak Cipta
+                                                </dt>
+                                                <dd className="font-semibold text-content-primary mt-0.5">
+                                                    BPS Kabupaten Mojokerto
+                                                </dd>
+                                            </div>
+                                            <div>
+                                                <dt className="text-xs text-content-tertiary">
+                                                    Jenis Ciptaan
+                                                </dt>
+                                                <dd className="font-semibold text-content-primary mt-0.5">
+                                                    Program Komputer
+                                                </dd>
+                                            </div>
+                                            <div>
+                                                <dt className="text-xs text-content-tertiary">
+                                                    Diumumkan Pertama Kali
+                                                </dt>
+                                                <dd className="font-semibold text-content-primary mt-0.5">
+                                                    14 Agustus 2026, Kab. Mojokerto
+                                                </dd>
+                                            </div>
+                                            <div>
+                                                <dt className="text-xs text-content-tertiary">
+                                                    Jangka Waktu Pelindungan
+                                                </dt>
+                                                <dd className="font-semibold text-content-primary mt-0.5">
+                                                    50 Tahun
+                                                </dd>
+                                            </div>
+                                        </dl>
+                                    </CardPlain>
+
+                                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                                        <Button
+                                            hierarchy="primary"
+                                            size="md"
+                                            prefixIcon={<IconDownload size={18} />}
+                                            onClick={handleDownloadHaki}
+                                        >
+                                            Unduh Sertifikat (.pdf)
+                                        </Button>
+                                        <Button
+                                            hierarchy="secondary"
+                                            size="md"
+                                            prefixIcon={<IconZoomIn size={18} />}
+                                            onClick={() => setHakiModalOpen(true)}
+                                        >
+                                            Perbesar Pratinjau
+                                        </Button>
+                                        <Button
+                                            hierarchy="link"
+                                            size="md"
+                                            suffixIcon={<IconExternalLink size={16} />}
+                                            onClick={() =>
+                                                window.open(
+                                                    '/dokumen/HAKI_SIGMA.pdf',
+                                                    '_blank',
+                                                    'noopener,noreferrer'
+                                                )
+                                            }
+                                        >
+                                            Buka PDF
+                                        </Button>
+                                    </div>
+                                </div>
+
+                                {/* Pratinjau Gambar Sertifikat */}
+                                <div className="lg:col-span-5">
+                                    <CardPlain
+                                        onClick={() => setHakiModalOpen(true)}
+                                        className="bg-background-secondary border border-stroke-primary rounded-xl p-3 cursor-pointer sigma-card-interactive group"
+                                    >
+                                        <div className="relative overflow-hidden rounded-lg border border-stroke-primary bg-white">
+                                            <img
+                                                src="/dokumen/HAKI_SIGMA.jpg"
+                                                alt="Surat Pencatatan Ciptaan HAKI SIGMA - BPS Kabupaten Mojokerto"
+                                                className="w-full h-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+                                                loading="lazy"
+                                            />
+                                        </div>
+                                        <p className="text-xs text-center text-content-secondary mt-2.5 flex items-center justify-center gap-1.5">
+                                            <IconZoomIn size={14} />
+                                            <span>Klik gambar untuk memperbesar sertifikat</span>
+                                        </p>
+                                    </CardPlain>
+                                </div>
                             </div>
                         </section>
 
@@ -178,6 +335,40 @@ export default function Tentang() {
                     </div>
                 </CardPlain>
             </div>
+
+            <Modal
+                open={hakiModalOpen}
+                onClose={() => setHakiModalOpen(false)}
+                title="Surat Pencatatan Ciptaan (HAKI) — SIGMA"
+                size="xl"
+            >
+                <div className="space-y-4">
+                    <div className="overflow-auto max-h-[72vh] rounded-lg border border-stroke-primary bg-white">
+                        <img
+                            src="/dokumen/HAKI_SIGMA.jpg"
+                            alt="Surat Pencatatan Ciptaan HAKI SIGMA"
+                            className="w-full h-auto object-contain"
+                        />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-end gap-3">
+                        <Button
+                            hierarchy="secondary"
+                            size="md"
+                            onClick={() => setHakiModalOpen(false)}
+                        >
+                            Tutup
+                        </Button>
+                        <Button
+                            hierarchy="primary"
+                            size="md"
+                            prefixIcon={<IconDownload size={18} />}
+                            onClick={handleDownloadHaki}
+                        >
+                            Unduh Sertifikat (.pdf)
+                        </Button>
+                    </div>
+                </div>
+            </Modal>
         </>
     );
 }
