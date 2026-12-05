@@ -11,6 +11,11 @@ use Inertia\Response;
 
 class IphController extends Controller
 {
+    /**
+     * Menampilkan ringkasan Indeks Perkembangan Harga (IPH), perbandingan antar wilayah,
+     * tren historis, komoditas penyumbang inflasi, serta tabel rincian mingguan.
+     * Wilayah utama menggunakan kode BPS 3516 (Kabupaten Mojokerto).
+     */
     public function index(Request $request, IphService $iphService): Response
     {
         $iphData = $iphService->getPrimaryIphChange();

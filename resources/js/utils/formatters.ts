@@ -21,6 +21,9 @@ export const ROMAN_WEEKS: Record<number, string> = {
     5: 'V',
 };
 
+/**
+ * Memformat angka menjadi string mata uang Rupiah (contoh: Rp15.000).
+ */
 export function formatRupiah(value: number | null | undefined, withPrefix = true): string {
     if (value === null || value === undefined || Number.isNaN(value)) {
         return '-';
@@ -31,6 +34,9 @@ export function formatRupiah(value: number | null | undefined, withPrefix = true
     return withPrefix ? `Rp${formatted}` : formatted;
 }
 
+/**
+ * Memformat angka desimal sesuai lokal Indonesia (koma sebagai pemisah desimal).
+ */
 export function formatDecimal(value: number | null | undefined, digits = 2): string {
     if (value === null || value === undefined || Number.isNaN(value)) {
         return '-';
@@ -41,6 +47,9 @@ export function formatDecimal(value: number | null | undefined, digits = 2): str
     }).format(value);
 }
 
+/**
+ * Mengurai string tanggal (YYYY-MM-DD atau ISO timestamp) secara aman.
+ */
 function parseSafeDate(dateInput: string): Date | null {
     if (!dateInput) return null;
     const d = dateInput.includes('T')
@@ -49,12 +58,18 @@ function parseSafeDate(dateInput: string): Date | null {
     return Number.isNaN(d.getTime()) ? null : d;
 }
 
+/**
+ * Memformat tanggal ringkas untuk label grafik dan keterangan singkat (contoh: 26 Nov).
+ */
 export function formatShortDate(isoDate: string): string {
     const d = parseSafeDate(isoDate);
     if (!d) return isoDate || '-';
     return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
 }
 
+/**
+ * Memformat tanggal lengkap untuk header tabel dan ringkasan harian (contoh: 26 Nov 2026).
+ */
 export function formatFullDate(isoDate: string): string {
     const d = parseSafeDate(isoDate);
     if (!d) return isoDate || '-';
@@ -66,7 +81,7 @@ export function formatFullDate(isoDate: string): string {
 }
 
 /**
- * Convert ISO 'yyyy-MM-dd' to IDDS DatePicker default 'dd/MM/yyyy'
+ * Mengonversi format tanggal ISO ('yyyy-MM-dd') ke format DatePicker IDDS ('dd/MM/yyyy').
  */
 export function isoToIddsDate(isoDate: string | null | undefined): string {
     if (!isoDate) return '';
@@ -76,7 +91,7 @@ export function isoToIddsDate(isoDate: string | null | undefined): string {
 }
 
 /**
- * Convert IDDS DatePicker 'dd/MM/yyyy' to ISO 'yyyy-MM-dd'
+ * Mengonversi format DatePicker IDDS ('dd/MM/yyyy') kembali ke format ISO ('yyyy-MM-dd').
  */
 export function iddsDateToIso(iddsDate: string | null | undefined): string {
     if (!iddsDate) return '';
@@ -85,6 +100,9 @@ export function iddsDateToIso(iddsDate: string | null | undefined): string {
     return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
 }
 
+/**
+ * Memetakan status peringatan harga ('Siaga', 'Waspada', 'Aman') ke varian Badge IDDS.
+ */
 export function getWarningBadgeVariant(level: string): 'error' | 'warning' | 'success' | 'neutral' {
     if (level === 'Siaga') return 'error';
     if (level === 'Waspada') return 'warning';

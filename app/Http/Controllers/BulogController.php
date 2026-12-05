@@ -13,6 +13,11 @@ use Inertia\Response;
 
 class BulogController extends Controller
 {
+    /**
+     * Menampilkan laporan pemantauan harga komoditas khusus Bulog (Beras & Minyakita)
+     * terhadap batas HET, tren 30 hari, serta komparasi antar wilayah sekitar
+     * (3516 Kab. Mojokerto, 3515 Kab. Sidoarjo, 3517 Kab. Jombang, 3576 Kota Mojokerto).
+     */
     public function index(Request $request): Response
     {
         $bulogConfigs = BulogCommodity::with('variant')->get()->keyBy('variant_id');

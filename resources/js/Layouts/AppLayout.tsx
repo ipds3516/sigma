@@ -84,6 +84,11 @@ interface AppLayoutProps {
     children: ReactNode;
 }
 
+/**
+ * Layout utama aplikasi SIGMA (Persistent Layout Inertia):
+ * menyediakan sticky sidebar pada desktop, fixed bottom navigation bar pada mobile/tablet,
+ * header status sinkronisasi data, serta pengalih tema Light/Dark Mode.
+ */
 export default function AppLayout({ title, children }: AppLayoutProps) {
     const { appMeta } = usePage<PageProps>().props;
     const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);

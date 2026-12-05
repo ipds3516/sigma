@@ -9,6 +9,10 @@ export interface ApexChartProps {
     className?: string;
 }
 
+/**
+ * Wrapper komponen ApexCharts yang otomatis menyesuaikan tema Light/Dark IDDS
+ * serta ukuran kontainer saat jendela browser berpindah layar (monitor / Smart TV).
+ */
 export default function ApexChart({
     options,
     series,

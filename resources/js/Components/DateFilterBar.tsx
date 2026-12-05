@@ -12,6 +12,9 @@ interface DateFilterBarProps {
     hasActiveFilter: boolean;
 }
 
+/**
+ * Bilah filter tanggal reusable berbasis DatePicker IDDS untuk mode pratinjau riwayat (Time Travel).
+ */
 export default function DateFilterBar({
     title = 'Pratinjau Data Tanggal',
     description,

@@ -110,5 +110,9 @@ class DashboardControllerTest extends TestCase
         $this->get('/tentang')
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page->component('Tentang'));
+
+        $this->get('/pengembangan')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page->component('Pengembangan'));
     }
 }

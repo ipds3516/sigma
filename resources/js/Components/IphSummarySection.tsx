@@ -21,6 +21,10 @@ interface IphSummarySectionProps {
     trendChartHeight?: number;
 }
 
+/**
+ * Bagian ringkasan Indeks Perkembangan Harga (IPH), grafik perbandingan wilayah,
+ * dan grafik tren historis IPH. Digunakan ulang pada halaman Dashboard dan IPH.
+ */
 export default function IphSummarySection({
     iphData,
     iphComparison,

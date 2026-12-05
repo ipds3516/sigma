@@ -86,9 +86,7 @@ class Sp2kpService
         }
 
         if (!isset($json['data']) || !is_array($json['data'])) {
-            // Null data or empty data is valid if the API returns no data, we can just return empty array
-            // Wait, the spec says "handle data = null, empty data". 
-            // So if it's not an array or it's null, we just return empty array.
+            // Kembalikan array kosong apabila API tidak memiliki data untuk rentang tanggal tersebut.
             return [];
         }
 

@@ -19,6 +19,10 @@ interface CommodityVolatilityCardProps {
     rank?: number;
 }
 
+/**
+ * Kartu ringkasan gejolak harga per komoditas (status, harga terkini, delta, dan ikon).
+ * Digunakan ulang pada halaman Dashboard dan Perubahan Harga.
+ */
 export default function CommodityVolatilityCard({
     item,
     rank,

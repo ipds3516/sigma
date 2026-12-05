@@ -12,6 +12,11 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
+    /**
+     * Menampilkan halaman utama Dashboard SIGMA (ringkasan Early Warning,
+     * Top 3 komoditas paling bergejolak, tren 7 hari, insight harga, dan IPH).
+     * Mendukung parameter query `?date=YYYY-MM-DD` untuk mode pratinjau riwayat.
+     */
     public function index(
         Request $request,
         PriceAnalysisService $priceAnalysisService,
@@ -51,6 +56,10 @@ class DashboardController extends Controller
         ]);
     }
 
+    /**
+     * Menampilkan daftar lengkap komoditas yang mengalami perubahan harga harian,
+     * dikelompokkan berdasarkan ambang batas Siaga, Waspada, dan Aman.
+     */
     public function priceChanges(Request $request, PriceAnalysisService $priceAnalysisService): Response
     {
         $targetDate = $request->query('date');
@@ -89,6 +98,10 @@ class DashboardController extends Controller
         ]);
     }
 
+    /**
+     * Melampirkan URL publik ikon komoditas dari storage serta menormalisasi
+     * format tanggal pembanding ke zona waktu Asia/Jakarta (Y-m-d).
+     */
     private function attachIconUrl(array $item): array
     {
         $item['icon_url'] = ! empty($item['icon_path'])
