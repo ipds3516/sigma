@@ -101,14 +101,14 @@ export default function DataHarga({
         });
     };
 
-    const handleExportCsv = () => {
+    const handleExportExcel = () => {
         const params = new URLSearchParams();
         const sIso = iddsDateToIso(startVal) || startDate;
         const eIso = iddsDateToIso(endVal) || endDate;
         if (sIso) params.set('start_date', sIso);
         if (eIso) params.set('end_date', eIso);
         selectedVariants.forEach((id) => params.append('variant_id[]', String(id)));
-        params.set('export', 'csv');
+        params.set('export', 'xlsx');
         window.location.href = `/data-harga?${params.toString()}`;
     };
 
@@ -222,9 +222,9 @@ export default function DataHarga({
                             hierarchy="primary"
                             size="sm"
                             prefixIcon={<IconDownload size={16} />}
-                            onClick={handleExportCsv}
+                            onClick={handleExportExcel}
                         >
-                            Download CSV
+                            Download Excel (.xlsx)
                         </Button>
                     )}
                 </div>
