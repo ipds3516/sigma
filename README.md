@@ -1,8 +1,17 @@
 # SIGMA — Sistem Informasi Gejolak Monitoring Harga
 
-**SIGMA** adalah aplikasi web pemantauan, analisis, dan peringatan dini (*Early Warning System*) fluktuasi harga bahan kebutuhan pokok masyarakat yang dikembangkan oleh **Badan Pusat Statistik (BPS) Kabupaten Mojokerto (3516)** untuk mendukung Tim Pengendalian Inflasi Daerah (TPID).
+**SIGMA** adalah aplikasi web pemantauan, analisis, dan peringatan dini (*Early Warning System*) fluktuasi harga bahan kebutuhan pokok masyarakat yang dikembangkan di **Badan Pusat Statistik (BPS) Kabupaten Mojokerto (3516)** untuk mendukung Tim Pengendalian Inflasi Daerah (TPID).
 
-Antarmuka publik SIGMA dibangun menggunakan **React + TypeScript + INA Digital Design System (`@idds/react`)** melalui **Inertia.js v2**, sedangkan panel administrasi menggunakan **Filament v5**.
+Antarmuka publik SIGMA dibangun menggunakan **React 19 + TypeScript + INA Digital Design System (`@idds/react`)** melalui **Inertia.js v2**, sedangkan panel administrasi menggunakan **Filament v5**.
+
+---
+
+## Pembuat & Pengembang
+
+- **Nama**: [**Mukhamad Aziz Firmansyah**](https://www.linkedin.com/in/mazizf13/)
+- **Peran**: Asisten Pranata Komputer Maganghub Batch 1 (2026)
+- **Instansi**: Badan Pusat Statistik (BPS) Kabupaten Mojokerto
+- **Repository**: [github.com/ipds3516/sigma](https://github.com/ipds3516/sigma)
 
 ---
 
@@ -25,16 +34,8 @@ Antarmuka publik SIGMA dibangun menggunakan **React + TypeScript + INA Digital D
   - Filter rentang tanggal (`DatePicker`), multi-pilih komoditas searchable (`SelectDropdown`), pagination (`Pagination`), dan **Export CSV**.
 - **Indeks Perkembangan Harga / IPH (`/iph`)**
   - Nilai IPH terbaru & ranking (*Nasional, Se-Jawa, Jawa Timur*), grafik perbandingan wilayah & tren historis, Top 3 komoditas penyumbang inflasi, serta tabel analitik mingguan dengan filter `MonthPicker` & `YearPicker`.
-- **Tentang SIGMA (`/tentang`)**
-  - Latar belakang, fungsi utama, dan panduan klasifikasi *Early Warning System*.
-
-### Pengalaman Pengguna & Responsivitas
-- **Full komponen `@idds/react`** dengan tema oranye SIGMA dan **Light / Dark Mode** (*Slate Charcoal*) via `<ThemeToggle />`.
-- **Navigasi Instan**: Inertia *Persistent Layout*, *Eager Page Resolution*, dan *Prefetch on Hover/Touch*.
-- **Responsif Multi-Layar**:
-  - **Mobile & Tablet**: *Fixed Bottom Navigation Bar* + nama komoditas tabel otomatis wrap agar kolom harga tetap terlihat.
-  - **Desktop**: *Sticky Collapsible Sidebar*.
-  - **Monitor Besar & Smart TV (Full HD / 2K / 4K)**: Layout *fluid full-width*, skala tipografi adaptif (`rem`), dan auto-resize grafik (`ResizeObserver`).
+- **Tentang SIGMA (`/tentang`) & Panduan Pengembangan (`/pengembangan`)**
+  - Latar belakang, fungsi utama, panduan *Early Warning System*, sertifikat resmi **HAKI** (pratinjau gambar + unduh `.pdf`), serta halaman khusus panduan developer.
 
 ### Panel Admin (`/admin`)
 - Dibangun dengan **Filament v5.12** untuk pengelolaan data komoditas, ikon, wilayah, harga harian SP2KP, konfigurasi komoditas & HET Bulog, serta data IPH mingguan.
@@ -53,92 +54,133 @@ Antarmuka publik SIGMA dibangun menggunakan **React + TypeScript + INA Digital D
 
 ---
 
-## Prasyarat
+## Untuk Developer (For Developers)
 
-- **PHP** >= `8.5` (dengan ekstensi standar Laravel + PDO MySQL/SQLite)
+Developer maupun instansi lain dipersilakan untuk mem-**fork**, mempelajari, atau mengadaptasi proyek ini untuk kebutuhan pemantauan harga daerah masing-masing.
+
+> **Disarankan menggunakan Fork:** Jika ingin mengadaptasi SIGMA untuk kabupaten/kota atau instansi yang berbeda, silakan klik **Fork** di [github.com/ipds3516/sigma](https://github.com/ipds3516/sigma) ke akun GitHub Anda terlebih dahulu agar perubahan spesifik daerah Anda terkelola terpisah.
+
+### 1. Prasyarat
+- **PHP** >= `8.5` (ekstensi standar Laravel + `pdo_mysql` / `pdo_sqlite`)
 - **Composer** >= `2.x`
 - **Node.js** >= `18.x` & **npm**
 - **MySQL / MariaDB** (atau SQLite untuk pengujian)
+- **Standar Antarmuka**: **INA Digital Design System (`@idds/react`)** + Tailwind CSS v4
+
+### 2. Fork, Clone & Instalasi Lokal
+```bash
+# 1. Fork repository dari https://github.com/ipds3516/sigma
+# 2. Clone dari hasil fork Anda:
+git clone https://github.com/<username-anda>/sigma.git
+cd sigma
+
+composer install
+npm install
+
+cp .env.example .env
+php artisan key:generate
+```
+
+Sesuaikan konfigurasi database di `.env` (`DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`), lalu jalankan:
+```bash
+php artisan migrate
+php artisan db:seed
+php artisan storage:link
+```
+
+Build aset frontend atau jalankan mode development:
+```bash
+npm run build
+composer dev
+```
+Aplikasi publik berjalan di `http://127.0.0.1:8000` dan panel admin Filament di `http://127.0.0.1:8000/admin`.
 
 ---
 
-## Instalasi & Menjalankan Secara Lokal
+### 3. Integrasi API SP2KP (Kemendag RI)
 
-1. **Clone repository & masuk ke direktori proyek**
-   ```bash
-   git clone <repository-url> sigma
-   cd sigma
-   ```
+SIGMA mengambil data harga langsung dari endpoint publik **SP2KP Kementerian Perdagangan RI** (`app/Services/Sp2kpService.php`), sehingga **tidak memerlukan API Key atau Token khusus**.
 
-2. **Install dependensi PHP & JavaScript**
-   ```bash
-   composer install
-   npm install
-   ```
+#### A. Endpoint yang Digunakan
+1. **Master Varian Komoditas**
+   - **Method & URL**: `GET https://api-sp2kp.kemendag.go.id/master/api/variant`
+   - **Query Parameters**:
+     - `take=9999`
+     - `tipe_komoditas_id=1`
+     - `is_public=true`
+     - `sort=[{"selector":"nama","desc":false}]`
+   - **Data yang diambil**: `id` (`sp2kp_variant_id`), `nama`, `kode`, `komoditas.nama`, `satuan.display`, `is_public`, `is_active`.
 
-3. **Konfigurasi environment**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-   Sesuaikan konfigurasi database (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) pada file `.env`.
+2. **Harga Harian per Varian & Kabupaten/Kota**
+   - **Method & URL**: `POST https://api-sp2kp.kemendag.go.id/report/api/average-price/export-variant-daily-json` (Multipart Form)
+   - **Payload Parameters**:
+     - `start_date`: Tanggal awal (`Y-m-d`)
+     - `end_date`: Tanggal akhir (`Y-m-d`)
+     - `level`: `'3'` (Tingkat Kabupaten/Kota)
+     - `variant_id`: ID varian dari SP2KP (`sp2kp_variant_id`)
+     - `kode_provinsi`: `'35'` (Kode Provinsi Jawa Timur — ubah sesuai provinsi Anda)
+     - `kode_kab_kota`: Kode Kabupaten/Kota (lihat tabel ID di bawah)
+     - `skip_sat_sun`: `'true'`
+     - `tipe_komoditas`: `'1'`
 
-4. **Migrasi database & buat symlink storage** *(wajib agar ikon komoditas tampil)*
-   ```bash
-   php artisan migrate
-   php artisan storage:link
-   ```
+#### B. Daftar ID Wilayah (`kode_kab_kota` BPS / SP2KP)
+| Kode Provinsi | Kode Kab/Kota (ID) | Nama Wilayah | Peran di SIGMA |
+| --- | --- | --- | --- |
+| `35` | `3516` | Kabupaten Mojokerto | Wilayah Utama (seluruh varian aktif) |
+| `35` | `3515` | Kabupaten Sidoarjo | Pembanding Bulog & IPH |
+| `35` | `3517` | Kabupaten Jombang | Pembanding Bulog & IPH |
+| `35` | `3576` | Kota Mojokerto | Pembanding Bulog & IPH |
 
-5. **Build aset frontend (Production)**
-   ```bash
-   npm run build
-   ```
+> Untuk mengadaptasi ke kabupaten/kota lain, ubah data `RegionSeeder` dan filter `kode_kab_kota` (`'3516'`) di controller/command sesuai kode BPS daerah Anda.
 
-6. **Jalankan mode Development**
-   ```bash
-   composer dev
-   ```
-   Aplikasi publik dapat diakses di `http://127.0.0.1:8000` dan panel admin Filament di `http://127.0.0.1:8000/admin`.
+#### C. ID Varian Komoditas Khusus Bulog (`bulog:init`)
+| `key_name` | `variant_id` (Lokal) | Komoditas | Batas HET Default (Zona 1) |
+| --- | --- | --- | --- |
+| `premium` | `7` | Beras Premium | Rp14.900 / kg |
+| `medium` | `6` | Beras Medium | Rp13.500 / kg |
+| `sphp` | `8` | Beras SPHP Bulog | Rp12.500 / kg |
+| `minyakita` | `47` | Minyakita | Rp15.700 / liter |
+
+#### D. Perintah Artisan & Cron Job
+```bash
+# 1. Sinkronisasi master varian komoditas (disarankan bulanan: 0 0 1 * *)
+php artisan sp2kp:sync-variants
+
+# 2. Inisialisasi master HET komoditas Bulog (sekali saat setup)
+php artisan bulog:init
+
+# 3. Sinkronisasi harga harian otomatis (disarankan harian: 0 6,7,9 * * *)
+php artisan sp2kp:sync-prices
+
+# 4. Import harga historis berdasarkan rentang tanggal
+php artisan sp2kp:import-prices --start=2026-01-01 --end=2026-12-31
+
+# 5. Backfill harga Bulog 30 hari terakhir untuk wilayah pembanding
+php artisan sp2kp:backfill-bulog --days=30
+```
 
 ---
 
 ## Pengujian & Pemeriksaan Tipe
 
-- **Cek TypeScript**:
-  ```bash
-  npx tsc --noEmit
-  ```
-- **Jalankan Feature Test (Publik & Filament Admin)**:
-  ```bash
-  php artisan test tests/Feature/DashboardControllerTest.php tests/Feature/PriceDataControllerTest.php tests/Feature/IphTest.php tests/Feature/FilamentAdminTest.php tests/Feature/AdminTableTest.php
-  ```
+```bash
+# Cek TypeScript
+npx tsc --noEmit
 
----
-
-## Struktur Direktori Utama
-
-```text
-app/
-├── Filament/           # Resource, Page, & Widget Panel Admin Filament
-├── Http/
-│   ├── Controllers/    # DashboardController, PriceDataController, IphController, BulogController
-│   └── Middleware/     # HandleInertiaRequests (shared appMeta)
-├── Models/             # DailyPrice, Variant, Region, IphIndex, BulogCommodity, SyncLog
-└── Services/           # PriceAnalysisService, PriceInsightService, IphService
-resources/
-├── css/app.css         # Tailwind v4 + token IDDS + tema oranye & dark mode
-├── views/app.blade.php # Root template Inertia
-└── js/
-    ├── app.tsx         # Entry point React + Inertia Persistent Layout
-    ├── Layouts/        # AppLayout.tsx (Desktop sticky sidebar & Mobile bottom nav)
-    ├── Components/     # DateFilterBar, CommodityVolatilityCard, IphSummarySection, ApexChart, EmptyStateCard
-    ├── Pages/          # Dashboard, PerubahanHarga, LaporanBulog, DataHarga, Iph, Tentang
-    ├── types/          # Definisi TypeScript (sigma.ts)
-    └── utils/          # Formatter Rupiah, desimal, & tanggal Indonesia
+# Jalankan Feature Test (Halaman Publik & Panel Admin Filament)
+php artisan test tests/Feature/DashboardControllerTest.php tests/Feature/PriceDataControllerTest.php tests/Feature/IphTest.php tests/Feature/FilamentAdminTest.php tests/Feature/AdminTableTest.php
 ```
 
 ---
 
-## Lisensi & Pengembang
+## Hak Kekayaan Intelektual (HAKI) & Lisensi
 
-Dikembangkan oleh **Badan Pusat Statistik (BPS) Kabupaten Mojokerto** untuk mendukung program pengendalian inflasi daerah.
+1. **Hak Kekayaan Intelektual (HAKI)**:
+   - Terdaftar resmi pada **Direktorat Jenderal Kekayaan Intelektual (DJKI), Kementerian Hukum Republik Indonesia** dengan **Surat Pencatatan Ciptaan Nomor `001614153`** (Nomor Permohonan `EC002026228480`, 12 November 2026).
+   - **Judul Ciptaan**: *SIGMA : Sistem Informasi Gejolak Harga* (Jenis: *Program Komputer*).
+   - **Pemegang Hak Cipta**: **Badan Pusat Statistik (BPS) Kabupaten Mojokerto** (pelindungan berlaku selama 50 tahun sejak pengumuman pertama pada 14 Agustus 2026).
+   - Salinan sertifikat tersedia di `public/dokumen/HAKI_SIGMA.pdf`.
+2. **Lisensi Kode Sumber (MIT License)**:
+   - Kode sumber proyek ini dapat di-fork, dimodifikasi, dan didistribusikan untuk keperluan pengembangan maupun pembelajaran di bawah ketentuan **MIT License**, dengan syarat:
+     - Tetap mencantumkan pemberitahuan hak cipta dan atribusi pembuat ([**Mukhamad Aziz Firmansyah**](https://www.linkedin.com/in/mazizf13/) — Asisten Pranata Komputer Maganghub Batch 1, 2026 — BPS Kabupaten Mojokerto).
+     - Tidak menggunakan nama, logo, atau identitas resmi **BPS Kabupaten Mojokerto** untuk produk turunan tanpa izin tertulis.

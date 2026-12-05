@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Head, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { Alert, Badge, Button, CardPlain, Divider, Modal } from '@idds/react';
 import {
+    IconArrowRight,
     IconCertificate,
     IconChartBar,
     IconCircleCheck,
+    IconCode,
     IconDownload,
     IconExternalLink,
     IconFileAnalytics,
@@ -103,7 +105,7 @@ export default function Tentang() {
                         <Divider light />
 
                         {/* Sertifikat HAKI */}
-                        <section>
+                        <section className="pt-4 sm:pt-6">
                             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                                 <div className="flex items-center gap-2.5">
                                     <IconCertificate size={24} className="text-primary-600 shrink-0" />
@@ -179,7 +181,7 @@ export default function Tentang() {
                                                     Jangka Waktu Pelindungan
                                                 </dt>
                                                 <dd className="font-semibold text-content-primary mt-0.5">
-                                                    50 Tahun
+                                                    50 Tahun (HAKI) &amp; MIT License (Kode Sumber)
                                                 </dd>
                                             </div>
                                         </dl>
@@ -245,7 +247,7 @@ export default function Tentang() {
                         <Divider light />
 
                         {/* Fungsi Utama */}
-                        <section>
+                        <section className="pt-4 sm:pt-6">
                             <h2 className="text-xl font-bold text-content-primary mb-4">
                                 Fungsi Utama
                             </h2>
@@ -272,7 +274,7 @@ export default function Tentang() {
                         <Divider light />
 
                         {/* Early Warning System */}
-                        <section>
+                        <section className="pt-4 sm:pt-6">
                             <h2 className="text-xl font-bold text-content-primary mb-2">
                                 Sistem Peringatan Dini (Early Warning System)
                             </h2>
@@ -323,13 +325,63 @@ export default function Tentang() {
 
                         <Divider light />
 
-                        <footer className="text-center text-xs sm:text-sm text-content-secondary">
+                        {/* Untuk Pengembangan */}
+                        <section className="pt-4 sm:pt-6">
+                            <CardPlain className="bg-background-secondary border border-stroke-primary rounded-xl p-5 sm:p-6">
+                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                    <div className="space-y-1.5 max-w-2xl">
+                                        <div className="flex items-center gap-2 text-primary-600">
+                                            <IconCode size={22} />
+                                            <h2 className="text-lg sm:text-xl font-bold text-content-primary">
+                                                Untuk Pengembangan (For Developers)
+                                            </h2>
+                                        </div>
+                                        <p className="text-sm text-content-secondary leading-relaxed">
+                                            Bagi satuan kerja (satker) atau pengembang yang ingin
+                                            mempelajari struktur aplikasi, mereplikasi melalui fork
+                                            repository SIGMA, atau mengintegrasikan data SP2KP
+                                            Kemendag RI untuk wilayah masing-masing, silakan lihat
+                                            panduan instalasi, endpoint API, daftar ID wilayah,
+                                            serta ketentuan lisensi MIT dan HAKI.
+                                        </p>
+                                    </div>
+                                    <div className="shrink-0">
+                                        <Button
+                                            hierarchy="primary"
+                                            size="md"
+                                            suffixIcon={<IconArrowRight size={18} />}
+                                            onClick={() => router.visit('/pengembangan')}
+                                        >
+                                            Lihat Lebih Lanjut
+                                        </Button>
+                                    </div>
+                                </div>
+                            </CardPlain>
+                        </section>
+
+                        <Divider light />
+
+                        <footer className="pt-4 sm:pt-6 text-center text-xs sm:text-sm text-content-secondary space-y-1">
                             <p>
-                                Dikembangkan oleh Badan Pusat Statistik (BPS) Kabupaten Mojokerto
-                                untuk mendukung program penanganan inflasi daerah.
+                                Dikembangkan oleh{' '}
+                                <a
+                                    href="https://www.linkedin.com/in/mazizf13/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-bold text-primary-600 hover:underline"
+                                >
+                                    Mukhamad Aziz Firmansyah
+                                </a>{' '}
+                                (Asisten Pranata Komputer Maganghub Batch 1, 2026) — Badan Pusat
+                                Statistik (BPS) Kabupaten Mojokerto.
                             </p>
-                            <p className="mt-1">
-                                &copy; {appMeta.currentYear} Hak Cipta Dilindungi Undang-Undang.
+                            <p>
+                                Antarmuka berbasis{' '}
+                                <strong className="text-content-primary">
+                                    INA Digital Design System (@idds/react)
+                                </strong>{' '}
+                                &bull; &copy; {appMeta.currentYear} HAKI No. 001614153 &bull; Kode
+                                Sumber Berlisensi MIT.
                             </p>
                         </footer>
                     </div>
