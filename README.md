@@ -17,7 +17,7 @@ Antarmuka publik SIGMA dibangun menggunakan **React 19 + TypeScript + INA Digita
 
 ## Fitur Utama
 
-### Halaman Publik (React + INA Digital Design System)
+### Halaman Publik
 - **Dashboard (`/`)**
   - Pratinjau data berdasarkan tanggal (*Time Travel Mode*) dengan `DatePicker` IDDS.
   - Ringkasan *Early Warning System* (**Aman** `< 1,0%`, **Waspada** `1,0% – 2,9%`, **Siaga** `≥ 3,0%`).
@@ -173,6 +173,19 @@ php artisan test tests/Feature/DashboardControllerTest.php tests/Feature/PriceDa
 
 ---
 
+## Kontribusi & Pengembangan Lanjut
+
+Di bawah lisensi **MIT**, siapa pun diperbolehkan untuk menggunakan, memodifikasi, mengembangkan ulang, maupun menyesuaikan aplikasi SIGMA untuk kebutuhan daerah/satuan kerja masing-masing.
+
+- **Saran Fitur & Laporan Bug**: Silakan buka [**GitHub Issues**](https://github.com/ipds3516/sigma/issues) untuk mengusulkan fitur baru, melaporkan kendala, atau berdiskusi mengenai integrasi data.
+- **Kontribusi Kode (*Pull Request*)**:
+  1. **Fork** repository ini.
+  2. Buat branch baru untuk fitur atau perbaikan Anda (`git checkout -b fitur/nama-fitur`).
+  3. Commit perubahan dengan pesan yang jelas dan pastikan pengujian (`npx tsc --noEmit` & `php artisan test`) berjalan baik.
+  4. Ajukan **Pull Request** ke branch `main`.
+
+---
+
 ## Hak Kekayaan Intelektual (HAKI) & Lisensi
 
 1. **Hak Kekayaan Intelektual (HAKI)**:
@@ -180,7 +193,7 @@ php artisan test tests/Feature/DashboardControllerTest.php tests/Feature/PriceDa
    - **Judul Ciptaan**: *SIGMA : Sistem Informasi Gejolak Harga* (Jenis: *Program Komputer*).
    - **Pemegang Hak Cipta**: **Badan Pusat Statistik (BPS) Kabupaten Mojokerto** (pelindungan berlaku selama 50 tahun sejak pengumuman pertama pada 14 Agustus 2026).
    - Salinan sertifikat tersedia di `public/dokumen/HAKI_SIGMA.pdf`.
-2. **Lisensi Kode Sumber (MIT License)**:
-   - Kode sumber proyek ini dapat di-fork, dimodifikasi, dan didistribusikan untuk keperluan pengembangan maupun pembelajaran di bawah ketentuan **MIT License**, dengan syarat:
-     - Tetap mencantumkan pemberitahuan hak cipta dan atribusi pembuat ([**Mukhamad Aziz Firmansyah**](https://www.linkedin.com/in/mazizf13/) — Asisten Pranata Komputer Maganghub Batch 1, 2026 — BPS Kabupaten Mojokerto).
+2. **Lisensi Kode Sumber ([`LICENSE`](LICENSE) — MIT License)**:
+   - Kode sumber proyek ini berlisensi **MIT License** (`Copyright (c) 2026 BPS Kabupaten Mojokerto (Mukhamad Aziz Firmansyah)`), sehingga dapat di-fork, dimodifikasi, dan didistribusikan dengan syarat:
+     - Tetap menyertakan file [`LICENSE`](LICENSE) beserta pemberitahuan hak cipta dan atribusi pembuat ([**Mukhamad Aziz Firmansyah**](https://www.linkedin.com/in/mazizf13/) — Asisten Pranata Komputer Maganghub Batch 1, 2026 — BPS Kabupaten Mojokerto).
      - Tidak menggunakan nama, logo, atau identitas resmi **BPS Kabupaten Mojokerto** untuk produk turunan tanpa izin tertulis.

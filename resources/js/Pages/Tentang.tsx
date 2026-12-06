@@ -376,12 +376,8 @@ export default function Tentang() {
                                 Statistik (BPS) Kabupaten Mojokerto.
                             </p>
                             <p>
-                                Antarmuka berbasis{' '}
-                                <strong className="text-content-primary">
-                                    INA Digital Design System (@idds/react)
-                                </strong>{' '}
-                                &bull; &copy; {appMeta.currentYear} HAKI No. 001614153 &bull; Kode
-                                Sumber Berlisensi MIT.
+                                &copy; {appMeta.currentYear} HAKI No. 001614153 &bull; Kode Sumber
+                                Berlisensi MIT.
                             </p>
                         </footer>
                     </div>
