@@ -6,7 +6,7 @@ Antarmuka publik SIGMA dibangun menggunakan **React 19 + TypeScript + INA Digita
 
 ---
 
-## Pembuat & Pengembang
+## Pengembang
 
 - **Nama**: [**Mukhamad Aziz Firmansyah**](https://www.linkedin.com/in/mazizf13/)
 - **Peran**: Asisten Pranata Komputer Maganghub Batch 1 (2026)
@@ -194,6 +194,6 @@ Di bawah lisensi **MIT**, siapa pun diperbolehkan untuk menggunakan, memodifikas
    - **Pemegang Hak Cipta**: **Badan Pusat Statistik (BPS) Kabupaten Mojokerto** (pelindungan berlaku selama 50 tahun sejak pengumuman pertama pada 14 Agustus 2026).
    - Salinan sertifikat tersedia di `public/dokumen/HAKI_SIGMA.pdf`.
 2. **Lisensi Kode Sumber ([`LICENSE`](LICENSE) — MIT License)**:
-   - Kode sumber proyek ini berlisensi **MIT License** (`Copyright (c) 2026 BPS Kabupaten Mojokerto (Mukhamad Aziz Firmansyah)`), sehingga dapat di-fork, dimodifikasi, dan didistribusikan dengan syarat:
-     - Tetap menyertakan file [`LICENSE`](LICENSE) beserta pemberitahuan hak cipta dan atribusi pembuat ([**Mukhamad Aziz Firmansyah**](https://www.linkedin.com/in/mazizf13/) — Asisten Pranata Komputer Maganghub Batch 1, 2026 — BPS Kabupaten Mojokerto).
+   - Kode sumber proyek ini berlisensi **MIT License** (`Copyright (c) 2026 BPS Kabupaten Mojokerto`), sehingga dapat di-fork, dimodifikasi, dan didistribusikan dengan syarat:
+     - Tetap menyertakan file [`LICENSE`](LICENSE) beserta pemberitahuan hak cipta **BPS Kabupaten Mojokerto**.
      - Tidak menggunakan nama, logo, atau identitas resmi **BPS Kabupaten Mojokerto** untuk produk turunan tanpa izin tertulis.

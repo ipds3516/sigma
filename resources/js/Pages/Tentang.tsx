@@ -362,18 +362,8 @@ export default function Tentang() {
                         <Divider light />
 
                         <footer className="pt-4 sm:pt-6 text-center text-xs sm:text-sm text-content-secondary space-y-1">
-                            <p>
-                                Dikembangkan oleh{' '}
-                                <a
-                                    href="https://www.linkedin.com/in/mazizf13/"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="font-bold text-primary-600 hover:underline"
-                                >
-                                    Mukhamad Aziz Firmansyah
-                                </a>{' '}
-                                (Asisten Pranata Komputer Maganghub Batch 1, 2026) — Badan Pusat
-                                Statistik (BPS) Kabupaten Mojokerto.
+                            <p className="font-medium text-content-primary">
+                                Badan Pusat Statistik (BPS) Kabupaten Mojokerto
                             </p>
                             <p>
                                 &copy; {appMeta.currentYear} HAKI No. 001614153 &bull; Kode Sumber

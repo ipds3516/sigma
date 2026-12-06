@@ -487,7 +487,7 @@ composer dev`}
                                         <div className="flex items-center gap-2 text-primary-600">
                                             <IconUserCode size={22} />
                                             <h3 className="text-base font-bold text-content-primary">
-                                                Pembuat &amp; Pengembang
+                                                Pengembang
                                             </h3>
                                         </div>
                                         <div className="space-y-1 text-sm">
@@ -533,7 +533,7 @@ composer dev`}
                                                 </strong>{' '}
                                                 Kode sumber bebas di-clone, dimodifikasi, dan
                                                 diadaptasi untuk daerah/instansi lain dengan tetap
-                                                mencantumkan atribusi hak cipta &amp; pembuat.
+                                                mencantumkan pemberitahuan hak cipta (LICENSE).
                                             </p>
                                         </div>
                                     </CardPlain>
@@ -542,7 +542,7 @@ composer dev`}
                                 <Alert
                                     variant="caution"
                                     title="Ketentuan Penggunaan & Atribusi"
-                                    message="Pengembang yang mem-fork atau menggunakan ulang kode sumber di bawah lisensi MIT wajib mempertahankan pemberitahuan hak cipta serta atribusi pembuat (Mukhamad Aziz Firmansyah — BPS Kabupaten Mojokerto), dan tidak diperkenankan menggunakan nama, logo, atau identitas resmi BPS Kabupaten Mojokerto tanpa izin tertulis."
+                                    message="Pengembang yang mem-fork atau menggunakan ulang kode sumber di bawah lisensi MIT wajib mempertahankan pemberitahuan hak cipta pada file LICENSE (BPS Kabupaten Mojokerto), dan tidak diperkenankan menggunakan nama, logo, atau identitas resmi BPS Kabupaten Mojokerto pada produk turunan tanpa izin tertulis."
                                 />
                             </div>
                         )}
